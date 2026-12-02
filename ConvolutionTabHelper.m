@@ -3,7 +3,7 @@ classdef ConvolutionTabHelper < handle
 % All times passed to nirp.conv are expressed in seconds.
 % =========================================================================
 % Javier Berenguer Sabater
-% Created: October 9, 2026. Last update: November 3, 2026
+% Created: October 9, 2026. Last update: December 2, 2026
 % =========================================================================
 
     properties (SetAccess = private)
@@ -609,7 +609,8 @@ classdef ConvolutionTabHelper < handle
                 obj.UseRTDButton.Enable = obj.onOff(hasResult) ;
                 obj.UseRTDButton.Text = 'Use C_out as tracer response in Tab 1' ;
                 obj.UseRTDButton.Tooltip = ['C_out is the response to the given C_in; ' ...
-                    'it equals the RTD only if C_in is an ideal pulse.'] ;
+                    'it equals the RTD only if C_in is an ideal pulse. ' ...
+                    'Loading a non-ideal pulse requires confirmation.'] ;
             elseif strcmp(mode, 'Deconvolution')
                 obj.UseRTDButton.Visible = 'on' ;
                 obj.UseRTDButton.Text = 'Use Ê(t) as RTD in Tab 1' ;
@@ -927,6 +928,9 @@ classdef ConvolutionTabHelper < handle
             end
             mode = obj.ModeGroup.SelectedObject.Text ;
             if strcmp(mode, 'Convolution')
+                if ~obj.isIdealPulseInput() && ~obj.confirmNonIdealPulseResponse()
+                    return
+                end
                 obj.SetTracer(obj.LastResult) ;
                 obj.SetStatus(['C_out loaded as the Tab 1 pulse-response data. ' ...
                     'It is an RTD only for an ideal-pulse C_in.']) ;
@@ -1011,6 +1015,47 @@ classdef ConvolutionTabHelper < handle
                     'DefaultOption', 2, 'CancelOption', 2, 'Icon', 'warning') ;
             end
             confirmed = strcmp(char(string(choice)), 'Use RTD') ;
+        end
+
+        function ideal = isIdealPulseInput(obj)
+            ideal = false ;
+            if ~isstruct(obj.LastSignals) || ~isfield(obj.LastSignals, 'Cin') || ...
+                    ~isstruct(obj.LastSignals.Cin) || ...
+                    ~isfield(obj.LastSignals.Cin, 'C')
+                return
+            end
+            values = obj.LastSignals.Cin.C(:) ;
+            if isempty(values) || any(~isfinite(values))
+                return
+            end
+            scale = max(abs(values)) ;
+            if scale == 0
+                return
+            end
+            relativeTolerance = 1e-12 ;
+            ideal = nnz(abs(values) > relativeTolerance * scale) == 1 ;
+        end
+
+        function confirmed = confirmNonIdealPulseResponse(obj)
+            message = ['C_out is the response to the C_in you entered, not the RTD ' ...
+                'of the vessel. RTD Analysis treats the loaded data as the response ' ...
+                'to an ideal pulse, so the E(t) it computes will also include the ' ...
+                'shape of C_in. Use deconvolution to obtain the RTD.'] ;
+            overrideName = 'NirpConvolutionTracerConfirmOverride' ;
+            if isappdata(groot, overrideName)
+                override = getappdata(groot, overrideName) ;
+                if ~isa(override, 'function_handle')
+                    error('ConvolutionTabHelper:InvalidConfirmationOverride', ...
+                        'The convolution tracer confirmation override must be a function handle.') ;
+                end
+                choice = override(message) ;
+            else
+                choice = uiconfirm(ancestor(obj.Tab, 'figure'), message, ...
+                    'C_in is not an ideal pulse', ...
+                    'Options', {'Load anyway', 'Cancel'}, ...
+                    'DefaultOption', 2, 'CancelOption', 2, 'Icon', 'warning') ;
+            end
+            confirmed = strcmp(char(string(choice)), 'Load anyway') ;
         end
 
         function values = numericTable(obj, data, columns, name)
