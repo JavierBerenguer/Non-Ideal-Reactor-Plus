@@ -2,7 +2,7 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
     % NirpGuidesTest verifies the navigable user-guide pages and assets.
     % =====================================================================
     % Javier Berenguer Sabater
-    % Created: October 17, 2026. Last update: November 24, 2026
+    % Created: October 17, 2026. Last update: December 2, 2026
     % =====================================================================
 
     methods (Test)
@@ -230,6 +230,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
             page = fullfile(root, 'docs', 'guides', ...
                 'tab-6-convolution.html') ;
             html = string(fileread(page)) ;
+            crossTabHtml = string(fileread(fullfile(root, 'docs', 'guides', ...
+                'appendix-cross-tab-workflow.html'))) ;
 
             requiredAnchors = ["before-start", "signals", "convolution", ...
                 "deconvolution", "sessions", "results", "reuse"] ;
@@ -249,6 +251,12 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
                 "Use Ê(t) as RTD in Tab 1"] ;
             for topic = requiredTopics
                 testCase.verifySubstring(html, topic) ;
+            end
+            warningTopics = ["C<sub>in</sub> is not an ideal pulse", ...
+                "Load anyway", "Cancel", "Use deconvolution to obtain the RTD."] ;
+            for topic = warningTopics
+                testCase.verifySubstring(html, topic) ;
+                testCase.verifySubstring(crossTabHtml, topic) ;
             end
 
             expectedImages = ["tab6-convolution-sect01.png", ...

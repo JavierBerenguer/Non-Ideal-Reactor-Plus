@@ -3,7 +3,7 @@ classdef (SharedTestFixtures={nirptest.ExamplesFixture}) ...
     % NirpMethanolExamsTest verifies the January 2020 and 2022 examples.
     % =========================================================================
     % Javier Berenguer Sabater
-    % Created: November 4, 2026. Last update: November 4, 2026
+    % Created: November 4, 2026. Last update: December 2, 2026
     % =========================================================================
 
     properties
@@ -28,8 +28,14 @@ classdef (SharedTestFixtures={nirptest.ExamplesFixture}) ...
 
     methods (Test)
         function packagesAndExamplesAreRegistered(testCase)
+            january2020 = nirp.pkg.examples.methanolJanuary2020() ;
             testCase.verifyWarningFree(@() nirp.pkg.validate( ...
-                nirp.pkg.examples.methanolJanuary2020())) ;
+                january2020)) ;
+            testCase.verifyEqual(string({january2020.components.name}), ...
+                ["CO" "H2" "CH3OH" "CO2" "H2O"]) ;
+            testCase.verifyEqual(january2020.feeds.T.value,285) ;
+            testCase.verifyEqual(january2020.feeds.values, ...
+                [840 2600 0 560 0]) ;
             testCase.verifyWarningFree(@() nirp.pkg.validate( ...
                 nirp.pkg.examples.methanolJanuary2022())) ;
             [names,descriptions] = nirp.flowsheet.exampleNames() ;
@@ -61,20 +67,22 @@ classdef (SharedTestFixtures={nirptest.ExamplesFixture}) ...
             testCase.verifyEqual(resultStream(results,'PFR 3 inlet').T, ...
                 673.15,'AbsTol',0.01) ;
             testCase.verifyEqual(adjustParameter(results,"Adjust 2"), ...
-                633.50,'AbsTol',0.01) ;
+                633.78,'AbsTol',0.01) ;
             testCase.verifyEqual(adjustParameter(results,"Adjust 3"), ...
-                777.41,'AbsTol',0.01) ;
-            verifyAtomicBalance(testCase,[840 2400 0 400 0 360]', ...
-                resultStream(results,'Product').F,true) ;
-            testCase.verifyEqual(resultStream(results,'Product').F(6),360, ...
-                'RelTol',1e-12) ;
+                782.26,'AbsTol',0.01) ;
+            verifyAtomicBalance(testCase,[840 2600 0 560 0]', ...
+                resultStream(results,'Product').F,false) ;
 
             description = modelDescription(testCase.Files(55),name) ;
-            testCase.verifySubstring(description,'inert N2') ;
+            testCase.verifySubstring(description, ...
+                'CO/H2/CO2 = 0.21/0.65/0.14') ;
+            testCase.verifySubstring(description,'feed 285 C') ;
+            testCase.verifySubstring(description,'targets 350 C and 400 C') ;
+            testCase.verifyFalse(contains(description,'N2')) ;
             profile = diagnosticInfo(results,name,"PFR 3").profile ;
             testCase.verifyEqual(reshape(string(profile.componentNames),1,[]), ...
-                ["CO" "H2" "CH3OH" "CO2" "H2O" "N2"]) ;
-            testCase.verifySize(profile.F,[201 6]) ;
+                ["CO" "H2" "CH3OH" "CO2" "H2O"]) ;
+            testCase.verifySize(profile.F,[201 5]) ;
         end
 
         function january2022MatchesIndependentReference(testCase)
@@ -154,10 +162,10 @@ function verifyAtomicBalance(testCase,feed,product,includeNitrogen)
 end
 
 function reference = methanolJanuary2020Reference()
-    cp = [31.75 29.21 195.7 53.10 112.6 29.1] ;
-    stoichiometry = [-1 -2 1 0 0 0;1 2 -1 0 0 0; ...
-        0 -3 1 -1 1 0;0 3 -1 1 -1 0] ;
-    branch = [840 2400 0 400 0 360]'/3 ;
+    cp = [31.75 29.21 195.7 53.10 112.6] ;
+    stoichiometry = [-1 -2 1 0 0;1 2 -1 0 0; ...
+        0 -3 1 -1 1;0 3 -1 1 -1] ;
+    branch = [840 2600 0 560 0]'/3 ;
     reference.pfr1 = methanolPfrReference(branch,558.15,1,0, ...
         cp,stoichiometry) ;
     reference.heater2T = fzero(@(temperature) methanolMixTemperature( ...

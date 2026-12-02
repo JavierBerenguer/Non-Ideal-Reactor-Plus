@@ -2,7 +2,7 @@ classdef NirpConvolutionTabTest < matlab.uitest.TestCase
     % NirpConvolutionTabTest verifies the app integration of nirp.conv.
     % =========================================================================
     % Javier Berenguer Sabater
-    % Created: October 9, 2026. Last update: November 24, 2026
+    % Created: October 9, 2026. Last update: December 2, 2026
     % =========================================================================
 
     properties
@@ -681,6 +681,77 @@ classdef NirpConvolutionTabTest < matlab.uitest.TestCase
             testCase.verifyEqual(resultsGrid.RowHeight(2:4), {20, 20, 0}) ;
         end
 
+        function nonIdealPulseRequiresConfirmationBeforeTransfer(testCase)
+            testCase.control('ConvTableCin').Data = [0 0; 1 1; 2 0.5; 3 0] ;
+            testCase.control('ConvTableE').Data = [0 0; 1 1; 2 0] ;
+            compute = testCase.control('ConvCompute') ;
+            feval(compute.ButtonPushedFcn, compute, []) ;
+            transfer = testCase.control('ConvUseAsRTD') ;
+            testCase.verifySubstring(transfer.Tooltip, ...
+                'non-ideal pulse requires confirmation') ;
+
+            beforeFile = fullfile(testCase.Folder, 'nonideal-before.mat') ;
+            testCase.App.saveSessionToFile(beforeFile, 'nonideal-before') ;
+            before = load(beforeFile, 'sessionData') ;
+            overrideName = 'NirpConvolutionTracerConfirmOverride' ;
+            clearTracerConfirmationOverride() ;
+            testCase.addTeardown(@() clearTracerConfirmationOverride()) ;
+            setappdata(groot, overrideName, ...
+                @(message) recordTracerConfirmation(message, 'Cancel')) ;
+
+            feval(transfer.ButtonPushedFcn, transfer, []) ;
+
+            message = getappdata(groot, 'NirpConvolutionTracerConfirmMessage') ;
+            testCase.verifyEqual(message, ['C_out is the response to the C_in you ' ...
+                'entered, not the RTD of the vessel. RTD Analysis treats the loaded ' ...
+                'data as the response to an ideal pulse, so the E(t) it computes ' ...
+                'will also include the shape of C_in. Use deconvolution to obtain ' ...
+                'the RTD.']) ;
+            cancelledFile = fullfile(testCase.Folder, 'nonideal-cancelled.mat') ;
+            testCase.App.saveSessionToFile(cancelledFile, 'nonideal-cancelled') ;
+            cancelled = load(cancelledFile, 'sessionData') ;
+            testCase.verifyEqual(cancelled.sessionData.shared.rtd, ...
+                before.sessionData.shared.rtd) ;
+
+            setappdata(groot, overrideName, ...
+                @(message) recordTracerConfirmation(message, 'Load anyway')) ;
+            feval(transfer.ButtonPushedFcn, transfer, []) ;
+
+            acceptedFile = fullfile(testCase.Folder, 'nonideal-accepted.mat') ;
+            testCase.App.saveSessionToFile(acceptedFile, 'nonideal-accepted') ;
+            accepted = load(acceptedFile, 'sessionData') ;
+            testCase.verifyEqual(accepted.sessionData.shared.rtd.source, ...
+                'experimental_pulse') ;
+            testCase.verifyEqual(getappdata(groot, ...
+                'NirpConvolutionTracerConfirmCalls'), 2) ;
+        end
+
+        function oneSamplePulseTransfersWithoutConfirmation(testCase)
+            testCase.control('ConvTableCin').Data = ...
+                [0 1e-13; 1 1; 2 1e-13] ;
+            testCase.control('ConvTableE').Data = [0 0; 1 1; 2 0] ;
+            compute = testCase.control('ConvCompute') ;
+            feval(compute.ButtonPushedFcn, compute, []) ;
+            overrideName = 'NirpConvolutionTracerConfirmOverride' ;
+            clearTracerConfirmationOverride() ;
+            testCase.addTeardown(@() clearTracerConfirmationOverride()) ;
+            setappdata(groot, overrideName, ...
+                @(message) recordTracerConfirmation(message, 'Cancel')) ;
+
+            transfer = testCase.control('ConvUseAsRTD') ;
+            feval(transfer.ButtonPushedFcn, transfer, []) ;
+
+            acceptedFile = fullfile(testCase.Folder, 'ideal-pulse-accepted.mat') ;
+            testCase.App.saveSessionToFile(acceptedFile, 'ideal-pulse-accepted') ;
+            accepted = load(acceptedFile, 'sessionData') ;
+            testCase.verifyEqual(accepted.sessionData.shared.rtd.source, ...
+                'experimental_pulse') ;
+            testCase.verifyFalse(isappdata(groot, ...
+                'NirpConvolutionTracerConfirmMessage')) ;
+            testCase.verifyFalse(isappdata(groot, ...
+                'NirpConvolutionTracerConfirmCalls')) ;
+        end
+
         function suggestedSupportUsesCurrentGridAndComputes(testCase)
             testCase.App.loadSessionFromFile(fullfile(testCase.Root, ...
                 'saves', 'SECT02.mat')) ;
@@ -1146,6 +1217,23 @@ end
 function clearRTDConfirmationOverride()
     names = {'NirpDeconvolutionRTDConfirmOverride', ...
         'NirpDeconvolutionRTDConfirmMessage'} ;
+    for k = 1:numel(names)
+        if isappdata(groot, names{k}), rmappdata(groot, names{k}) ; end
+    end
+end
+
+function choice = recordTracerConfirmation(message, choice)
+    setappdata(groot, 'NirpConvolutionTracerConfirmMessage', message) ;
+    callName = 'NirpConvolutionTracerConfirmCalls' ;
+    calls = 0 ;
+    if isappdata(groot, callName), calls = getappdata(groot, callName) ; end
+    setappdata(groot, callName, calls + 1) ;
+end
+
+function clearTracerConfirmationOverride()
+    names = {'NirpConvolutionTracerConfirmOverride', ...
+        'NirpConvolutionTracerConfirmMessage', ...
+        'NirpConvolutionTracerConfirmCalls'} ;
     for k = 1:numel(names)
         if isappdata(groot, names{k}), rmappdata(groot, names{k}) ; end
     end

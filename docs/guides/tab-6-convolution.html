@@ -132,7 +132,7 @@
       <table>
         <tr><th>Button</th><th>What it does</th><th>Important limitation</th></tr>
         <tr><td><strong>Export to Workspace</strong></td><td>Creates <code>convolutionResult</code> with inputs, result, diagnostics, mode, and selected display units.</td><td>The stored calculation signals are in the app's consistent internal units; the selected display units describe presentation.</td></tr>
-        <tr><td><strong>Use C<sub>out</sub> as tracer response in Tab 1</strong></td><td>In Convolution mode, sends the calculated outlet pulse-response data to RTD Analysis.</td><td>The outlet curve equals the vessel RTD only when <em>C</em><sub>in</sub> is an ideal impulse. With a finite inlet pulse, it is a tracer response broadened by both input and vessel.</td></tr>
+        <tr><td><strong>Use C<sub>out</sub> as tracer response in Tab 1</strong></td><td>In Convolution mode, sends the calculated outlet pulse-response data to RTD Analysis.</td><td>The outlet curve equals the vessel RTD only when <em>C</em><sub>in</sub> is an ideal impulse. Otherwise, the <strong>C<sub>in</sub> is not an ideal pulse</strong> warning asks you to <strong>Load anyway</strong> or <strong>Cancel</strong>, because RTD Analysis would treat the broadened outlet as an ideal-pulse response. Use deconvolution to obtain the RTD.</td></tr>
         <tr><td><strong>Use Ê(t) as RTD in Tab 1</strong></td><td>In Deconvolution mode, normalizes the estimated E and loads it as the Tab 1 RTD.</td><td>Resolve warnings and judge the fit first. Normalization changes area, not the evidence quality or the chosen support.</td></tr>
       </table>
       <div class="footer-nav">

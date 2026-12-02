@@ -1,18 +1,16 @@
 function pkg = methanolJanuary2020()
 %METHANOLJANUARY2020 Return the package for the January 2020 methanol exam.
-%   The statement specifies mole fractions totalling 0.91. The remaining
-%   0.09 is represented by inert N2 with Cp = 29.1 J/(mol*K).
 % =========================================================================
 % Javier Berenguer Sabater
-% Created: November 4, 2026. Last update: November 4, 2026
+% Created: November 4, 2026. Last update: December 2, 2026
 % =========================================================================
 
-    pkg = methanolPackage(true) ;
+    pkg = methanolPackage(false) ;
     pkg.meta.name = "Methanol January 2020 exam" ;
     pkg.feeds = struct('name',"Feed",'phase',"G", ...
         'T',struct('value',285,'unit',"C"), ...
         'P',struct('value',150,'unit',"bar"), ...
-        'basis',"molarFlows",'values',[840 2400 0 400 0 360], ...
+        'basis',"molarFlows",'values',[840 2600 0 560 0], ...
         'valuesUnit',"mol/s",'Q',[]) ;
     nirp.pkg.validate(pkg) ;
 end
