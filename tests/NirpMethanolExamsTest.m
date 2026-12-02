@@ -75,7 +75,7 @@ classdef (SharedTestFixtures={nirptest.ExamplesFixture}) ...
 
             description = modelDescription(testCase.Files(55),name) ;
             testCase.verifySubstring(description, ...
-                'professor solution script composition') ;
+                'CO/H2/CO2 = 0.21/0.65/0.14') ;
             testCase.verifySubstring(description,'feed 285 C') ;
             testCase.verifySubstring(description,'targets 350 C and 400 C') ;
             testCase.verifyFalse(contains(description,'N2')) ;

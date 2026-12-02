@@ -1,7 +1,5 @@
 function pkg = methanolJanuary2020()
 %METHANOLJANUARY2020 Return the package for the January 2020 methanol exam.
-%   The composition follows the professor's solution script because the
-%   mole fractions in the exam statement do not sum to one.
 % =========================================================================
 % Javier Berenguer Sabater
 % Created: November 4, 2026. Last update: December 2, 2026
