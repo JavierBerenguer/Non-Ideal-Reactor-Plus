@@ -2,25 +2,23 @@
 
 [![View NIRP - (Non) Ideal Reactorapp Plus on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://es.mathworks.com/matlabcentral/fileexchange/185035-nirp-non-ideal-reactorapp-plus)
 
-First public release: **v1.0 (October 2026)**. NIRP is under active development as a master's thesis project at the University of Alicante.
+`Non-Ideal Reactor Plus` is a MATLAB/Simulink application for teaching and studying ideal and non-ideal chemical reactors. It combines RTD-based analysis, reactor-performance prediction, convolution and deconvolution of tracer signals, and steady-state process flowsheets in Simulink that mix ideal reactors with reactors described by their residence-time distribution.
 
-## Overview
+This project extends `Non-Ideal-Reactor-App`, the undergraduate thesis application, which in turn builds on the original `ReactorApp` developed at the University of Alicante. NIRP keeps that educational spirit and adds a calculation core independent of the user interface, a Simulink block library for flowsheets, and the convolution and deconvolution workflows. This version is the final one developed for the master's thesis (University of Alicante, December 2026).
 
-Non-Ideal Reactor Plus is a MATLAB application for teaching and studying ideal and non-ideal chemical reactors. Run `NonIdealReactorPlus` to open the main launcher and choose **Ideal Reactor Design**, **RTD Analysis**, the steady Simulink flowsheet, or **Network RTD (tracer)**.
+## Contents
 
-The current release includes:
-
-- An ideal-reactor application for defining streams and reaction systems, analysing ideal reactors, and working with reactor arrangements and utilities.
-- A non-ideal-reactor application with six main tabs:
+- **Ideal Reactor Design**: define streams and reaction systems, analyse ideal reactors, and work with reactor arrangements and utilities.
+- **RTD Analysis**, with six main tabs:
   1. **RTD Analysis** for residence-time-distribution data and ideal RTD models.
   2. **Prediction Models** for segregation and maximum-mixedness predictions.
   3. **Tanks-in-Series**.
   4. **Dispersion Model**.
   5. **Design & Optimization**, including diagnosis and fitting, reactive-performance comparisons, and optimization.
   6. **Convolution**, with convolution and deconvolution workflows.
-- A Simulink library for steady-state flowsheets built from ideal and RTD-based reactors. Its blocks are **Stream**, **CSTR**, **PFR**, **Non-ideal Reactor**, **Mixer**, **Splitter**, **Separator**, **Heater**, **Jacket**, **Recycle**, **Adjust**, and the **Flowsheet** controller.
-- A separate **Network RTD (tracer)** library for linear series/parallel vessel networks and transfer of their exact RTD to the analysis app.
-- Generatable Simulink example flowsheets and solved application sessions in `saves/`, including the convolution examples `SECT01`-`SECT03` and `SEC02`-`SEC09`.
+- **Flowsheet (Simulink)**: a block library for steady-state flowsheets built from ideal and RTD-based reactors. Its blocks are **Stream**, **CSTR**, **PFR**, **Non-ideal Reactor**, **Mixer**, **Splitter**, **Separator**, **Heater**, **Jacket**, **Recycle**, **Adjust**, and the **Flowsheet** controller.
+- **Network RTD (tracer)**: a separate library for linear series/parallel vessel networks and transfer of their exact RTD to the analysis app.
+- Solved examples: generatable Simulink example flowsheets (`simulink/build_examples.m`) and solved application sessions in `saves/`, including the convolution examples `SECT01`-`SECT03` and `SEC02`-`SEC09`.
 
 ## Requirements
 
@@ -37,51 +35,71 @@ Simscape is not required.
 
 ## Installation and Launch
 
-There is no installer. Download and extract the repository ZIP, or clone the repository with Git. Then start MATLAB and either make the repository root the current folder or add that folder to the MATLAB path.
+There is no installer. Use the project as a normal MATLAB folder:
 
-Launch the complete application from the repository root:
+1. Download the repository ZIP and extract it to any local folder, or clone the repository with Git.
+2. Open MATLAB.
+3. In MATLAB, either:
+   - set the project folder as the current folder, or
+   - add the project folder to the MATLAB path.
+
+You can launch the application in either of these ways:
+
+### Launch through the main launcher
+
+Run:
 
 ```matlab
 NonIdealReactorPlus
 ```
 
-The launcher provides **Ideal Reactor Design**, **RTD Analysis**, **Flowsheet (Simulink)**, and **Network RTD (tracer)** actions. Each flowsheet group can open its block library, restore an example, or create a new model.
+The launcher provides **Ideal Reactor Design**, **RTD Analysis**, **Flowsheet (Simulink)**, and **Network RTD (tracer)**. Each flowsheet group can open its block library, restore an example, or create a new model.
 
-The reactor applications can also be launched directly:
+### Direct launch
+
+Run either reactor application directly:
 
 ```matlab
 ReactorApp
 NonIdealReactorApp
 ```
 
-## Documentation and Help
+## Documentation
 
-User documentation is stored in `docs/`. In **RTD Analysis**, open **Help > User Guide** or **Help > Technical Guide**. In **Ideal Reactor Design**, select **Help**. The process-flowsheet and Network RTD guides are also included under `docs/` and linked from their Simulink workflows.
+User documentation is stored in `docs/`. For help inside the applications, use:
+
+- **RTD Analysis**: `Help > User Guide` and `Help > Technical Guide`
+- **Ideal Reactor Design**: `Help`
+- **Flowsheet (Simulink)** and **Network RTD (tracer)**: the **Help** button of each block dialog
 
 ## Verification Scripts
 
-The repository provides `scripts/runTests.m` for MATLAB tests, `simulink/run_examples.m` for generated flowsheet examples, and `simulink/run_validation.m` for Simulink validation cases.
+- `scripts/runTests.m`: MATLAB unit and interface tests (set the environment variable `NIRP_SKIP_INTERACTIVE=1` to skip the tests that open windows).
+- `simulink/run_examples.m`: builds and runs the example flowsheets.
+- `simulink/run_validation.m`: compares the flowsheet results with published solutions and independent references.
+- `simulink/run_tracer_validation.m`: validates the Network RTD (tracer) examples.
 
-## Academic Origin and Credits
+## Academic Origin and Acknowledgment
 
-NIRP extends **Non-Ideal-Reactor-App**, the undergraduate thesis work by **Javier Berenguer Sabater**, which in turn builds on the original **ReactorApp** created by **Isabela Fons** at the **University of Alicante**. NIRP is authored and maintained by Javier Berenguer Sabater.
-
-ReactorApp references:
+This work is rooted in the original `ReactorApp` created by **Isabela Fons** at the **University of Alicante**. The original project should be cited through:
 
 - [Journal article](https://www.sciencedirect.com/science/article/pii/S1749772826000096?ref=pdf_download&fr=RR-2&rr=a1a6adaa1fb8c112)
 - [University of Alicante repository (TFG)](https://hdl.handle.net/10045/107785)
 - [MathWorks File Exchange project](https://es.mathworks.com/matlabcentral/fileexchange/76917-reactorapp-toolbox?s_tid=prof_contriblnk)
 
-Non-Ideal-Reactor-App references:
+NIRP continues `Non-Ideal-Reactor-App`, the undergraduate thesis by **Javier Berenguer Sabater**:
 
 - [University of Alicante TFG repository entry](https://hdl.handle.net/10045/169730)
 - [GitHub repository](https://github.com/JavierBerenguer/Trabajo-Final-de-Grado.git)
 - [MathWorks File Exchange project](https://es.mathworks.com/matlabcentral/fileexchange/184241-trabajo-final-de-grado)
 
-NIRP references:
+## Current NIRP Author
 
-- Master's thesis (University of Alicante repository): link pending publication.
-- [MathWorks File Exchange project](https://es.mathworks.com/matlabcentral/fileexchange/185035-nirp-non-ideal-reactorapp-plus)
+`Non-Ideal Reactor Plus` and its extensions are authored and maintained by **Javier Berenguer Sabater**.
+
+- [GitHub repository](https://github.com/JavierBerenguer/Non-Ideal-Reactor-Plus)
+- MathWorks project page   [![View NIRP - (Non) Ideal Reactorapp Plus on File Exchange](https://www.mathworks.com/matlabcentral/images/matlab-file-exchange.svg)](https://es.mathworks.com/matlabcentral/fileexchange/185035-nirp-non-ideal-reactorapp-plus)
+- University of Alicante master's thesis repository entry: link pending publication.
 
 ## License
 
