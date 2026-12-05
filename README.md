@@ -35,13 +35,29 @@ Simscape is not required.
 
 ## Installation and Launch
 
-There is no installer. Use the project as a normal MATLAB folder:
+### Option 1 — Toolbox (recommended)
+
+Download [`NonIdealReactorPlus.mltbx`](NonIdealReactorPlus.mltbx) from this repository. Install it permanently by double-clicking the file, by choosing **Home > Add-Ons > Install from File** in MATLAB, or by running:
+
+```matlab
+matlab.addons.install('NonIdealReactorPlus.mltbx')
+```
+
+The installed app is available from the MATLAB **Apps** tab and by running `NonIdealReactorPlus`. Both block libraries are registered in the **Simulink Library Browser** without requiring you to open either library first.
+
+Use the MATLAB Add-On Manager to uninstall or update the toolbox. Installing a newer version replaces the installed version.
+
+### Option 2 — Manual installation
+
+Use the project as a normal MATLAB folder:
 
 1. Download the repository ZIP and extract it to any local folder, or clone the repository with Git.
 2. Open MATLAB.
 3. In MATLAB, either:
    - set the project folder as the current folder, or
    - add the project folder to the MATLAB path.
+
+Do not use the toolbox and a manual copy at the same time: two copies of NIRP on the MATLAB path can cause MATLAB to run the wrong one.
 
 You can launch the application in either of these ways:
 
@@ -74,6 +90,7 @@ User documentation is stored in `docs/`. For help inside the applications, use:
 
 ## Verification Scripts
 
+- `scripts/package_toolbox.m`: regenerates `NonIdealReactorPlus.mltbx` in the repository root.
 - `scripts/runTests.m`: MATLAB unit and interface tests (set the environment variable `NIRP_SKIP_INTERACTIVE=1` to skip the tests that open windows).
 - `simulink/run_examples.m`: builds and runs the example flowsheets.
 - `simulink/run_validation.m`: compares the flowsheet results with published solutions and independent references.
