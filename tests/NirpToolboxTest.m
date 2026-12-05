@@ -2,7 +2,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
     % NirpToolboxTest verifies packaging and installed-example behaviour.
     % =========================================================================
     % Javier Berenguer Sabater
-    % Created: October 2, 2026. Last update: October 17, 2026
+    % Created: October 2, 2026. Last update: December 5, 2026
     % =========================================================================
 
     properties
@@ -10,6 +10,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
         ScriptsFolder
         SimulinkFolder
         FileGenerationConfig
+        RepositoryRoot
     end
 
     methods (TestMethodSetup)
@@ -18,6 +19,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             fixture = testCase.applyFixture(TemporaryFolderFixture) ;
             testCase.Folder = fixture.Folder ;
             root = fileparts(fileparts(mfilename('fullpath'))) ;
+            testCase.RepositoryRoot = root ;
             testCase.ScriptsFolder = fullfile(root,'scripts') ;
             testCase.SimulinkFolder = fullfile(root,'simulink') ;
             addpath(testCase.ScriptsFolder) ;
@@ -30,30 +32,52 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
     end
 
     methods (Test)
-        function packageContainsApplicationAndOnDemandGenerator(testCase)
+        function packageContainsOnlyDistributableApplicationFiles(testCase)
+            untrackedFile = [tempname(testCase.RepositoryRoot) '.slx'] ;
+            previousToolbox = [tempname(testCase.RepositoryRoot) '.mltbx'] ;
+            createPlaceholder(untrackedFile) ;
+            testCase.addTeardown(@() deleteIfPresent(untrackedFile)) ;
+            createPlaceholder(previousToolbox) ;
+            testCase.addTeardown(@() deleteIfPresent(previousToolbox)) ;
             toolboxFile = package_toolbox(fullfile(testCase.Folder,'release')) ;
             testCase.verifyTrue(isfile(toolboxFile)) ;
+            [~,toolboxName,toolboxExtension] = fileparts(toolboxFile) ;
+            testCase.verifyEqual([toolboxName toolboxExtension], ...
+                'NonIdealReactorPlus.mltbx') ;
             unpacked = fullfile(testCase.Folder,'unpacked') ;
             unzip(toolboxFile,unpacked) ;
             names = archiveNames(unpacked) ;
             testCase.verifyTrue(any(endsWith(names,'NonIdealReactorPlus.m'))) ;
             testCase.verifyTrue(any(endsWith(names,'NonIdealReactorApp.m'))) ;
             testCase.verifyTrue(any(contains(names,'/+nirp/'))) ;
+            testCase.verifyTrue(any(contains(names,'/docs/'))) ;
+            testCase.verifyTrue(any(contains(names,'/saves/'))) ;
             testCase.verifyTrue(any(endsWith(names,'/simulink/NirpLibrary.slx'))) ;
-            testCase.verifyTrue(any(endsWith(names,'/simulink/slblocks.m'))) ;
             testCase.verifyTrue(any(endsWith(names, ...
-                '/simulink/build_examples.m'))) ;
+                '/simulink/NirpTracerLibrary.slx'))) ;
+            testCase.verifyTrue(any(endsWith(names,'/simulink/slblocks.m'))) ;
             testCase.verifyFalse(any(contains(names,'/simulink/examples/'))) ;
-            forbidden = ["/tests/","/C__/","/.git","/slprj/"] ;
+            forbidden = ["/tests/","/scripts/","/C__/","/.git", ...
+                "/slprj/","/release/"] ;
             for item = forbidden
-                testCase.verifyFalse(any(contains(names,item))) ;
+                testCase.verifyFalse(any(contains(names,item, ...
+                    'IgnoreCase',true))) ;
             end
+            testCase.verifyFalse(any(endsWith(names,'.mltbx', ...
+                'IgnoreCase',true))) ;
+            testCase.verifyFalse(any(endsWith(names,'.slxc', ...
+                'IgnoreCase',true))) ;
+            testCase.verifyFalse(any(endsWith(names,'.asv', ...
+                'IgnoreCase',true))) ;
+            [~,untrackedName,untrackedExtension] = fileparts(untrackedFile) ;
+            testCase.verifyFalse(any(endsWith(names, ...
+                "/"+untrackedName+untrackedExtension))) ;
         end
 
         function packageHasRequiredMetadata(testCase)
             toolboxFile = package_toolbox(fullfile(testCase.Folder,'metadata')) ;
             testCase.verifyEqual(string(matlab.addons.toolbox.toolboxVersion( ...
-                toolboxFile)),"0.1.0") ;
+                toolboxFile)),"1.0.0") ;
             unpacked = fullfile(testCase.Folder,'metadata-unpacked') ;
             unzip(toolboxFile,unpacked) ;
             manifests = dir(fullfile(unpacked,'**','*.xml')) ;
@@ -65,6 +89,15 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             testCase.verifyTrue(contains(text,'Non-Ideal Reactor Plus')) ;
             testCase.verifyTrue(contains(text,'Javier Berenguer Sabater')) ;
             testCase.verifyTrue(contains(text,'R2025b')) ;
+        end
+
+        function libraryBrowserRegistersBothLibraries(testCase)
+            registration = slblocks() ;
+            testCase.verifyEqual(string({registration.Browser.Library}), ...
+                ["NirpLibrary","NirpTracerLibrary"]) ;
+            testCase.verifyEqual(string({registration.Browser.Name}), ...
+                ["Non-Ideal Reactor Plus", ...
+                "Non-Ideal Reactor Plus - Network RTD (tracer)"]) ;
         end
 
         function openExampleCopiesDictionaryAndSimulates(testCase)
@@ -92,6 +125,18 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             testCase.verifyGreaterThanOrEqual(str2double(token{2}),210) ;
         end
     end
+end
+
+function createPlaceholder(file)
+    [fileId,message] = fopen(file,'w') ;
+    if fileId < 0, error('NIRP:TestSetup:FileCreationFailed','%s',message); end
+    cleanupFile = onCleanup(@() fclose(fileId)) ;
+    fprintf(fileId,'Not part of the application package.\n') ;
+    clear cleanupFile
+end
+
+function deleteIfPresent(file)
+    if isfile(file), delete(file); end
 end
 
 function names = archiveNames(folder)
