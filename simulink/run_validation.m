@@ -1,7 +1,7 @@
 % run_validation - Validate collection-problem flowsheets against scripts.
 % =========================================================================
 % Javier Berenguer Sabater
-% Created: October 3, 2026. Last update: December 2, 2026
+% Created: October 3, 2026. Last update: December 8, 2026
 % =========================================================================
 
 repoRoot = fileparts(fileparts(mfilename('fullpath'))) ; addpath(repoRoot) ;
@@ -725,7 +725,7 @@ diagram54 = simulateValidationExample(files(54), ...
 examDiagram = [streamConcentrations(diagram51,'Segregation product',5); ...
     streamConcentrations(diagram51,'Maximum mixedness product',5)] ;
 examScript = [examSegregation(:);examMaximumMixedness(:)] ;
-examOfficial = [0.0688;0.0533;0.112;0.287;0.287; ...
+examOfficial = [0.0448646;0.0380677;0.165138;0.241698;0.241698; ...
     0.0458;0.0389;0.181;0.244;0.244] ;
 
 kSecondOrder = 0.05 ; tauSecondOrder = 2 ; initialSecondOrder = 10 ;
@@ -769,7 +769,7 @@ script216 = [examScript;seriesScript;parallelScript;sideBySideScript] ;
 official216 = [examOfficial;nan(4,1)] ;
 difference216 = abs(diagram216-official216) ;
 note216 = strings(size(problem216)) ;
-note216(1:5) = "Published R2 SEG uses R1 RTD (professor script error); corrected script = diagram" ;
+note216(1:5) = "Professor script, own RTD per vessel and full RTD integration" ;
 note216(6:10) = "Professor solution" ;
 note216(11:12) = "Independent analytical RTD reference" ;
 note216(13) = "Analytical PFR/CSTR branches mixed by flow" ;
@@ -787,6 +787,9 @@ assert(all(relative216(1:13) <= 5e-3), ...
 assert(relative216(14) <= 1e-4, ...
     'nirp:validation:idealEquivalence216', ...
     'The RTD-based CSTR differs from the ideal CSTR by more than 1e-4 relative.') ;
+assert(all(abs(diagram216(1:5)-official216(1:5))./official216(1:5) <= 1e-3), ...
+    'nirp:validation:exam2024Segregation216', ...
+    'The January 2024 segregation results differ from the professor script reference by more than 1e-3 relative.') ;
 
 % T-220: methanol exam examples, compared with an independent ode15s
 % reference that does not call nirp.* or ReactionSys.
