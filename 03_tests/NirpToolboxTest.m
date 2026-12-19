@@ -2,7 +2,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
     % NirpToolboxTest verifies packaging and installed-example behaviour.
     % =========================================================================
     % Javier Berenguer Sabater
-    % Created: October 2, 2026. Last update: December 5, 2026
+    % Created: October 2, 2026. Last update: December 19, 2026
     % =========================================================================
 
     properties
@@ -11,6 +11,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
         SimulinkFolder
         FileGenerationConfig
         RepositoryRoot
+        ApplicationPaths
     end
 
     methods (TestMethodSetup)
@@ -21,9 +22,11 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             root = fileparts(fileparts(mfilename('fullpath'))) ;
             testCase.RepositoryRoot = root ;
             testCase.ScriptsFolder = fullfile(root,'scripts') ;
-            testCase.SimulinkFolder = fullfile(root,'simulink') ;
-            addpath(testCase.ScriptsFolder) ;
-            addpath(testCase.SimulinkFolder) ;
+            testCase.SimulinkFolder = fullfile(root,'02_modules','simulink') ;
+            testCase.ApplicationPaths = {root,fullfile(root,'01_core'), ...
+                fullfile(root,'02_modules'),fullfile(root,'02_modules','assets'), ...
+                testCase.SimulinkFolder,testCase.ScriptsFolder} ;
+            addpath(testCase.ApplicationPaths{:}) ;
             testCase.FileGenerationConfig = Simulink.fileGenControl('getConfig') ;
             Simulink.fileGenControl('set','CacheFolder',fullfile(testCase.Folder,'cache'), ...
                 'CodeGenFolder',fullfile(testCase.Folder,'codegen'),'createDir',true) ;
@@ -49,16 +52,22 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             names = archiveNames(unpacked) ;
             testCase.verifyTrue(any(endsWith(names,'NonIdealReactorPlus.m'))) ;
             testCase.verifyTrue(any(endsWith(names,'NonIdealReactorApp.m'))) ;
-            testCase.verifyTrue(any(contains(names,'/+nirp/'))) ;
-            testCase.verifyTrue(any(contains(names,'/docs/'))) ;
-            testCase.verifyTrue(any(contains(names,'/saves/'))) ;
-            testCase.verifyTrue(any(endsWith(names,'/simulink/NirpLibrary.slx'))) ;
+            testCase.verifyTrue(any(endsWith(names,'/01_core/Stream.m'))) ;
+            testCase.verifyTrue(any(contains(names,'/01_core/+nirp/+units/'))) ;
+            testCase.verifyTrue(any(contains(names,'/02_modules/+nirp/+blocks/'))) ;
+            testCase.verifyTrue(any(contains(names,'/02_modules/assets/'))) ;
+            testCase.verifyTrue(any(contains(names,'/02_modules/docs/'))) ;
+            testCase.verifyTrue(any(contains(names,'/02_modules/saves/'))) ;
             testCase.verifyTrue(any(endsWith(names, ...
-                '/simulink/NirpTracerLibrary.slx'))) ;
-            testCase.verifyTrue(any(endsWith(names,'/simulink/slblocks.m'))) ;
-            testCase.verifyFalse(any(contains(names,'/simulink/examples/'))) ;
-            forbidden = ["/tests/","/scripts/","/C__/","/.git", ...
-                "/slprj/","/release/"] ;
+                '/02_modules/simulink/NirpLibrary.slx'))) ;
+            testCase.verifyTrue(any(endsWith(names, ...
+                '/02_modules/simulink/NirpTracerLibrary.slx'))) ;
+            testCase.verifyTrue(any(endsWith(names, ...
+                '/02_modules/simulink/slblocks.m'))) ;
+            testCase.verifyFalse(any(contains(names, ...
+                '/02_modules/simulink/examples/'))) ;
+            forbidden = ["/03_tests/","/scripts/","/C__/","/.git", ...
+                "/slprj/","/release/","/_privado/","/tareas/"] ;
             for item = forbidden
                 testCase.verifyFalse(any(contains(names,item, ...
                     'IgnoreCase',true))) ;
@@ -69,6 +78,11 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
                 'IgnoreCase',true))) ;
             testCase.verifyFalse(any(endsWith(names,'.asv', ...
                 'IgnoreCase',true))) ;
+            testCase.verifyFalse(any(endsWith(names,'/CONTEXT.md', ...
+                'IgnoreCase',true))) ;
+            testCase.verifyFalse(anyPathMatches(names, ...
+                '/Example_[^/]*\.m$')) ;
+            testCase.verifyFalse(anyPathMatches(names,'/run_[^/]*\.m$')) ;
             [~,untrackedName,untrackedExtension] = fileparts(untrackedFile) ;
             testCase.verifyFalse(any(endsWith(names, ...
                 "/"+untrackedName+untrackedExtension))) ;
@@ -89,6 +103,18 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             testCase.verifyTrue(contains(text,'Non-Ideal Reactor Plus')) ;
             testCase.verifyTrue(contains(text,'Javier Berenguer Sabater')) ;
             testCase.verifyTrue(contains(text,'R2025b')) ;
+            configuration = fileread(fullfile(unpacked,'metadata', ...
+                'configuration.xml')) ;
+            testCase.verifyTrue(contains(configuration, ...
+                '<matlabPath></matlabPath>')) ;
+            testCase.verifyTrue(contains(configuration, ...
+                '<matlabPath>/01_core</matlabPath>')) ;
+            testCase.verifyTrue(contains(configuration, ...
+                '<matlabPath>/02_modules</matlabPath>')) ;
+            testCase.verifyTrue(contains(configuration, ...
+                '<matlabPath>/02_modules/assets</matlabPath>')) ;
+            testCase.verifyTrue(contains(configuration, ...
+                '<matlabPath>/02_modules/simulink</matlabPath>')) ;
         end
 
         function libraryBrowserRegistersBothLibraries(testCase)
@@ -117,7 +143,8 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
 
         function chooserIsAtLeastTwoAndHalfTimesWider(testCase)
             root = fileparts(fileparts(mfilename('fullpath'))) ;
-            source = fileread(fullfile(root,'+nirp','+flowsheet','chooseExample.m')) ;
+            source = fileread(fullfile(root,'02_modules','+nirp', ...
+                '+flowsheet','chooseExample.m')) ;
             token = regexp(source,"'ListSize',\s*\[(\d+)\s+(\d+)\]", ...
                 'tokens','once') ;
             testCase.assertNotEmpty(token) ;
@@ -147,13 +174,22 @@ function names = archiveNames(folder)
     names = replace(names,'\','/') ;
 end
 
+function tf = anyPathMatches(names,expression)
+    tf = any(~cellfun('isempty',regexpi(cellstr(names),expression,'once'))) ;
+end
+
 function cleanup(testCase)
     bdclose('all') ;
     Simulink.data.dictionary.closeAll('-discard') ;
     evalin('base','clear nirpResults') ;
     Simulink.fileGenControl('setConfig','config',testCase.FileGenerationConfig) ;
-    rmpathIfPresent(testCase.ScriptsFolder) ;
-    rmpathIfPresent(testCase.SimulinkFolder) ;
+    removePaths(testCase.ApplicationPaths) ;
+end
+
+function removePaths(folders)
+    for i = 1:numel(folders)
+        rmpathIfPresent(folders{i}) ;
+    end
 end
 
 function rmpathIfPresent(folder)
