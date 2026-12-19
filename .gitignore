@@ -32,6 +32,7 @@ release/
 /02_modules/simulink/nirp_flowsheet.*
 /02_modules/simulink/examples/*.slx
 /02_modules/simulink/examples/*.sldd
+/02_modules/simulink/tracer_examples/
 
 # Office temporary files
 ~$*
