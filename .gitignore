@@ -1,3 +1,22 @@
+# Closed list: everything in the root is ignored unless it is listed here.
+/*
+!/.gitignore
+!/README.md
+!/LICENSE
+!/license.txt
+!/NonIdealReactorPlus.m
+!/NonIdealReactorPlus.mltbx
+!/01_core/
+!/02_modules/
+!/03_tests/
+!/scripts/
+/scripts/*
+!/scripts/runTests.m
+!/scripts/package_toolbox.m
+
+# Working contracts of each stage (private)
+CONTEXT.md
+
 # MATLAB / Simulink build artifacts
 *.asv
 *.autosave
@@ -8,10 +27,11 @@ codegen/
 release/
 
 # Regenerated NIRP Simulink models and dictionaries
-simulink/NirpLibrary.slx
-simulink/NirpTracerLibrary.slx
-simulink/examples/*.slx
-simulink/examples/*.sldd
+/02_modules/simulink/NirpLibrary.slx
+/02_modules/simulink/NirpTracerLibrary.slx
+/02_modules/simulink/nirp_flowsheet.*
+/02_modules/simulink/examples/*.slx
+/02_modules/simulink/examples/*.sldd
 
 # Office temporary files
 ~$*
