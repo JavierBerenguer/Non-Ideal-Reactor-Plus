@@ -12,7 +12,7 @@ classdef NirpPropagationTest < matlab.unittest.TestCase
         function buildModels(testCase)
             import matlab.unittest.fixtures.TemporaryFolderFixture
             fixture=testCase.applyFixture(TemporaryFolderFixture);testCase.Folder=fixture.Folder;
-            repo=fileparts(fileparts(mfilename('fullpath')));addpath(fullfile(repo,'simulink'));addpath(testCase.Folder);
+            repo=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules');addpath(fullfile(repo,'simulink'));addpath(testCase.Folder);
             testCase.FileGenerationConfig=Simulink.fileGenControl('getConfig');
             Simulink.fileGenControl('set','CacheFolder',fullfile(testCase.Folder,'cache'), ...
                 'CodeGenFolder',fullfile(testCase.Folder,'codegen'),'createDir',true);

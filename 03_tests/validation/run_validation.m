@@ -4,7 +4,10 @@
 % Created: October 3, 2026. Last update: December 8, 2026
 % =========================================================================
 
-repoRoot = fileparts(fileparts(mfilename('fullpath'))) ; addpath(repoRoot) ;
+repoRoot = fileparts(fileparts(fileparts(mfilename('fullpath')))) ;
+moduleRoot = fullfile(repoRoot,'02_modules') ;
+addpath(fullfile(repoRoot,'01_core')) ; addpath(moduleRoot) ;
+addpath(fullfile(moduleRoot,'simulink')) ;
 validationFolder = tempname ; mkdir(validationFolder) ; addpath(validationFolder) ;
 fileGenerationConfig = Simulink.fileGenControl('getConfig') ;
 generatedFolder = tempname ; mkdir(generatedFolder) ;

@@ -134,7 +134,7 @@ classdef NirpUiInteractionTest < matlab.unittest.TestCase
                 "ex36_problem36_air_cooled_cstr"] ;
             examplesFolder=fullfile(testCase.Folder,'examples') ;
             repoRoot=fileparts(fileparts(mfilename('fullpath'))) ;
-            simulinkFolder=fullfile(repoRoot,'simulink') ;
+            simulinkFolder=fullfile(repoRoot,'02_modules','simulink') ;
             addpath(simulinkFolder) ;
             pathCleanup=onCleanup(@() rmpathIfPresent(simulinkFolder)) ; %#ok<NASGU>
             files=build_examples(examplesFolder,examples) ;

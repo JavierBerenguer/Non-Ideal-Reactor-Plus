@@ -13,7 +13,7 @@ classdef NirpJacketTest < matlab.unittest.TestCase
         function setup(testCase)
             import matlab.unittest.fixtures.TemporaryFolderFixture
             fixture=testCase.applyFixture(TemporaryFolderFixture);testCase.Folder=fixture.Folder;addpath(testCase.Folder);
-            testCase.SimulinkFolder=fullfile(fileparts(fileparts(mfilename('fullpath'))),'simulink');addpath(testCase.SimulinkFolder);
+            testCase.SimulinkFolder=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules','simulink');addpath(testCase.SimulinkFolder);
             testCase.FileGenerationConfig=Simulink.fileGenControl('getConfig');
             Simulink.fileGenControl('set','CacheFolder',fullfile(testCase.Folder,'cache'), ...
                 'CodeGenFolder',fullfile(testCase.Folder,'codegen'),'createDir',true);

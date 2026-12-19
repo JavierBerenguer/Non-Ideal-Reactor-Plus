@@ -6,11 +6,11 @@ classdef NirpTracerBlocksTest < matlab.unittest.TestCase
     % =========================================================================
     properties,Folder;end
     methods (TestMethodSetup)
-        function createFolder(testCase),fixture=testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);testCase.Folder=fixture.Folder;addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))),'simulink'));testCase.addTeardown(@()closeAllModels());evalin('base','clear nirpTracerResults');end
+        function createFolder(testCase),fixture=testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);testCase.Folder=fixture.Folder;addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules','simulink'));testCase.addTeardown(@()closeAllModels());evalin('base','clear nirpTracerResults');end
     end
     methods (Test)
         function tracerBlockIconsDoNotContainLiteralTexScripts(testCase)
-            root=fileparts(fileparts(mfilename('fullpath')));classes={'Flowsheet','Source','Vessel','Splitter','Mixer','Monitor'};
+            root=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules');classes={'Flowsheet','Source','Vessel','Splitter','Mixer','Monitor'};
             for k=1:numel(classes)
                 source=fileread(fullfile(root,'+nirp','+tracerblocks',[classes{k} '.m']));icon=regexp(source,'function icon=getIconImpl.*','match','once');
                 testCase.assertNotEmpty(icon,sprintf('Missing getIconImpl in %s.',classes{k}));testCase.verifyFalse(contains(icon,'_{')||contains(icon,'^{'),sprintf('Literal TeX script notation in %s: %s',classes{k},icon));
@@ -66,7 +66,7 @@ classdef NirpTracerBlocksTest < matlab.unittest.TestCase
             testCase.verifyEqual(string(dialog.DataTable.Enable),"off");testCase.verifyEqual(string(dialog.SessionField.Enable),"off");testCase.verifyEqual(string(dialog.TauField.Enable),"on");testCase.verifyEqual(string(dialog.VolumeField.Enable),"off");
             dialog.setModel('Dispersion','volume',2,'Pe',10,'boundary','closed');testCase.verifyEqual(string(dialog.VolumeField.Enable),"on");testCase.verifyEqual(string(dialog.PeField.Enable),"on");testCase.verifyEqual(string(dialog.BoundaryDropDown.Enable),"on");testCase.verifyEqual(string(dialog.NField.Enable),"off");
             dialog.setData([0 1 2],[0 1 0]);testCase.verifyEqual(string(dialog.DataTable.Enable),"on");testCase.verifyEqual(string(dialog.AddRowButton.Enable),"on");testCase.verifyEqual(string(dialog.ModelDropDown.Enable),"off");
-            dialog.setSessionFile(fullfile(fileparts(fileparts(mfilename('fullpath'))),'saves','SE51.mat'));testCase.verifyEqual(string(dialog.SessionField.Enable),"on");testCase.verifyEqual(string(dialog.BrowseButton.Enable),"on");testCase.verifyEqual(string(dialog.DataTable.Enable),"off");
+            dialog.setSessionFile(fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules','saves','SE51.mat'));testCase.verifyEqual(string(dialog.SessionField.Enable),"on");testCase.verifyEqual(string(dialog.BrowseButton.Enable),"on");testCase.verifyEqual(string(dialog.DataTable.Enable),"off");
         end
         function vesselDataButtonsImportAndApply(testCase)
             name='tracer_vessel_data';nirp.tracerflowsheet.new(name,testCase.Folder,'OpenModel',false);load_system(fullfile(testCase.Folder,[name '.slx']));
@@ -77,7 +77,7 @@ classdef NirpTracerBlocksTest < matlab.unittest.TestCase
         end
         function vesselSessionFileApplies(testCase)
             name='tracer_vessel_session';nirp.tracerflowsheet.new(name,testCase.Folder,'OpenModel',false);load_system(fullfile(testCase.Folder,[name '.slx']));
-            addTracer(name,'Vessel','nirp.tracerblocks.Vessel',[230 150 370 210],{});block=[name '/Vessel'];dialog=nirp.tracerflowsheet.VesselDialog(block,'Visible','off');testCase.addTeardown(@()deleteValid(dialog));session=fullfile(fileparts(fileparts(mfilename('fullpath'))),'saves','SE51.mat');
+            addTracer(name,'Vessel','nirp.tracerblocks.Vessel',[230 150 370 210],{});block=[name '/Vessel'];dialog=nirp.tracerflowsheet.VesselDialog(block,'Visible','off');testCase.addTeardown(@()deleteValid(dialog));session=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules','saves','SE51.mat');
             dialog.setSessionFile(session);testCase.verifyEqual(dialog.SessionField.Value,session);testCase.verifyTrue(dialog.apply());testCase.verifyEqual(get_param(block,'Origin'),'Session');testCase.verifyEqual(get_param(block,'SessionFile'),session);
         end
         function splitterButtonsChangeOutletCountAndPorts(testCase)

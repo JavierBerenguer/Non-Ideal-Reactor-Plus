@@ -121,7 +121,8 @@ classdef NirpTracerCoreTest < matlab.unittest.TestCase
                 struct('tau',2,'Pe',10,'boundary','open'),0.01) ;
             closedDispersion = nirp.tracer.rtdModel(common,'dispersion', ...
                 struct('tau',2,'Pe',10,'boundary','closed'),0.01) ;
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             loaded = nirp.tracer.rtdSession(common,fullfile(root,'saves','SE51.mat')) ;
             values = nirp.tracer.moments(common,fromFunction.C) ;
             bus = nirp.tracer.bus(common) ;

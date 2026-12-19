@@ -18,7 +18,7 @@ function libraryFile = setup()
 
     libraryFile = fullfile(simulinkFolder,'NirpLibrary.slx') ;
     tracerLibraryFile = fullfile(simulinkFolder,'NirpTracerLibrary.slx') ;
-    developmentCopy = hasGitMetadata(repoRoot) && isWritable(repoRoot) ;
+    developmentCopy = hasGitMetadata(fileparts(repoRoot)) && isWritable(repoRoot) ;
     if developmentCopy && (~isfile(libraryFile) || ...
             isStale(libraryFile,repoRoot,simulinkFolder))
         libraryFile = build_library(simulinkFolder) ;

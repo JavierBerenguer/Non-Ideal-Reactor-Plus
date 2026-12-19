@@ -18,7 +18,7 @@ This project extends `Non-Ideal-Reactor-App`, the undergraduate thesis applicati
   6. **Convolution**, with convolution and deconvolution workflows.
 - **Flowsheet (Simulink)**: a block library for steady-state flowsheets built from ideal and RTD-based reactors. Its blocks are **Stream**, **CSTR**, **PFR**, **Non-ideal Reactor**, **Mixer**, **Splitter**, **Separator**, **Heater**, **Jacket**, **Recycle**, **Adjust**, and the **Flowsheet** controller.
 - **Network RTD (tracer)**: a separate library for linear series/parallel vessel networks and transfer of their exact RTD to the analysis app.
-- Solved examples: generatable Simulink example flowsheets (`simulink/build_examples.m`) and solved application sessions in `saves/`, including the convolution examples `SECT01`-`SECT03` and `SEC02`-`SEC09`.
+- Solved examples: generatable Simulink example flowsheets (`02_modules/simulink/build_examples.m`) and solved application sessions in `02_modules/saves/`, including the convolution examples `SECT01`-`SECT03` and `SEC02`-`SEC09`.
 
 ## Requirements
 
@@ -59,7 +59,7 @@ Use the project as a normal MATLAB folder:
 
 Do not use the toolbox and a manual copy at the same time: two copies of NIRP on the MATLAB path can cause MATLAB to run the wrong one.
 
-You can launch the application in either of these ways:
+Open the main launcher first so it prepares the application path:
 
 ### Launch through the main launcher
 
@@ -71,7 +71,7 @@ NonIdealReactorPlus
 
 The launcher provides **Ideal Reactor Design**, **RTD Analysis**, **Flowsheet (Simulink)**, and **Network RTD (tracer)**. Each flowsheet group can open its block library, restore an example, or create a new model.
 
-### Direct launch
+### Direct launch after opening the main launcher
 
 Run either reactor application directly:
 
@@ -82,7 +82,7 @@ NonIdealReactorApp
 
 ## Documentation
 
-User documentation is stored in `docs/`. For help inside the applications, use:
+User documentation is stored in `02_modules/docs/`. For help inside the applications, use:
 
 - **RTD Analysis**: `Help > User Guide` and `Help > Technical Guide`
 - **Ideal Reactor Design**: `Help`
@@ -92,9 +92,9 @@ User documentation is stored in `docs/`. For help inside the applications, use:
 
 - `scripts/package_toolbox.m`: regenerates `NonIdealReactorPlus.mltbx` in the repository root.
 - `scripts/runTests.m`: MATLAB unit and interface tests (set the environment variable `NIRP_SKIP_INTERACTIVE=1` to skip the tests that open windows).
-- `simulink/run_examples.m`: builds and runs the example flowsheets.
-- `simulink/run_validation.m`: compares the flowsheet results with published solutions and independent references.
-- `simulink/run_tracer_validation.m`: validates the Network RTD (tracer) examples.
+- `03_tests/validation/run_examples.m`: builds and runs the example flowsheets.
+- `03_tests/validation/run_validation.m`: compares the flowsheet results with published solutions and independent references.
+- `03_tests/validation/run_tracer_validation.m`: validates the Network RTD (tracer) examples.
 
 ## Academic Origin and Acknowledgment
 

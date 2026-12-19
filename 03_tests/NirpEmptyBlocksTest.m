@@ -20,7 +20,7 @@ classdef NirpEmptyBlocksTest < matlab.unittest.TestCase
     end
     methods (Test)
         function libraryProcessValuesAreEmpty(testCase)
-            simulinkFolder=fullfile(fileparts(fileparts(mfilename('fullpath'))),'simulink');addpath(simulinkFolder);
+            simulinkFolder=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules','simulink');addpath(simulinkFolder);
             testCase.addTeardown(@() rmpath(simulinkFolder));file=build_library(testCase.Folder);load_system(file);
             testCase.verifyEqual(get_param('NirpLibrary/Stream','Role'),'Select...');
             testCase.verifyTrue(isnan(str2double(get_param('NirpLibrary/CSTR','V'))));

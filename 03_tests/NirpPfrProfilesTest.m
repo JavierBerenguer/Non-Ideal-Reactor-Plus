@@ -17,7 +17,8 @@ classdef NirpPfrProfilesTest < matlab.unittest.TestCase
             fixture = testCase.applyFixture(TemporaryFolderFixture) ;
             testCase.Folder = fixture.Folder ;
             testCase.SimulinkFolder = fullfile( ...
-                fileparts(fileparts(mfilename('fullpath'))),'simulink') ;
+                fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules','simulink') ;
             addpath(testCase.SimulinkFolder) ; addpath(testCase.Folder) ;
             testCase.FileGenerationConfig = Simulink.fileGenControl('getConfig') ;
             Simulink.fileGenControl('set', ...

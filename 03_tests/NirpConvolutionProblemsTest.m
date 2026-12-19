@@ -159,7 +159,8 @@ classdef NirpConvolutionProblemsTest < matlab.unittest.TestCase
         function savedSessionsMatchIndependentReferences(testCase)
             % SEC04-SEC06 are the Tab 6 sessions of problems 4-6; their
             % stored results must agree with the independent references.
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             inletValues = [0 0 8 6 4 5 6 3 1 0 0 0] ;
 
             sec04 = sessionReference(root, 'SEC04') ;

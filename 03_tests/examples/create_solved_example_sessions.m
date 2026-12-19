@@ -23,9 +23,9 @@ end
 scope = validatestring(scope, {'all', 'convolution'}) ;
 
 toolboxDir = fileparts(mfilename('fullpath')) ;
-projectDir = fileparts(toolboxDir) ;
-saveDir = fullfile(toolboxDir, 'saves') ;
-reportPath = fullfile(projectDir, 'Problemas resueltos', 'SE_session_registry.md') ;
+projectDir = fileparts(fileparts(toolboxDir)) ;
+saveDir = fullfile(projectDir, '02_modules', 'saves') ;
+reportPath = fullfile(fileparts(projectDir), 'Problemas resueltos', 'SE_session_registry.md') ;
 
 if ~exist(saveDir, 'dir')
     mkdir(saveDir) ;
@@ -862,7 +862,7 @@ lines{end+1} = '## Notas generales' ;
 lines{end+1} = '' ;
 lines{end+1} = '- Varias discrepancias parecen venir de transcripciones OCR o de constantes cineticas inconsistentes entre el enunciado y la hoja de soluciones.' ;
 lines{end+1} = '- Cuando una sesion se ha reconstruido para que coincida con la solucion, se deja indicado explicitamente en la nota del ejercicio.' ;
-lines{end+1} = '- Todas las sesiones siguen la nomenclatura `SE...` y se guardan en `ReactorApp toolbox/saves/`.' ;
+lines{end+1} = '- Todas las sesiones siguen la nomenclatura `SE...` y se guardan en `02_modules/saves/`.' ;
 fid = fopen(reportPath, 'w') ;
 cleanupObj = onCleanup(@() fclose(fid)) ;
 for i = 1:numel(lines)

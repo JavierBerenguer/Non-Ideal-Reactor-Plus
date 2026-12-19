@@ -23,6 +23,10 @@ function Component = call_DataBase(varargin)
 
     HySimulationCaseName = [fileName '.xml'];
     HyFilename           = fullfile(workingDirectory,HySimulationCaseName);
+    if isempty(varargin{1}) && exist(HyFilename, 'file') ~= 2
+        HyFilename = fullfile(fileparts(mfilename('fullpath')), ...
+            HySimulationCaseName) ;
+    end
     % Test existence of Hysys file
     if exist(HyFilename, 'file') ~= 2
        error('File not found: %s.', HyFilename);

@@ -11,7 +11,8 @@ classdef NirpMicromixingGoldenMasterTest < matlab.unittest.TestCase
             % 298.15 K. The tolerance covers deterministic ODE interpolation
             % differences without masking engineering-result regressions.
             expected = NirpMicromixingGoldenMasterTest.expectedResults() ;
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             for k = 1:numel(expected)
                 loaded = load(fullfile(root,'saves',expected(k).file), ...
                     'sessionData') ;

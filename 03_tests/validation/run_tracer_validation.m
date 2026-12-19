@@ -6,7 +6,7 @@ function [validation,reactiveValidation] = run_tracer_validation(folder)
 % Javier Berenguer Sabater
 % Created: October 22, 2026. Last update: November 3, 2026
 % =========================================================================
-    root=fileparts(fileparts(mfilename('fullpath')));addpath(root);addpath(fileparts(mfilename('fullpath')));
+    root=fileparts(fileparts(fileparts(mfilename('fullpath'))));moduleRoot=fullfile(root,'02_modules');addpath(fullfile(root,'01_core'));addpath(moduleRoot);addpath(fullfile(moduleRoot,'simulink'));
     owned=false;if nargin<1||isempty(folder),folder=tempname;mkdir(folder);owned=true;end
     cleanup=onCleanup(@()restore(folder,owned));files=build_tracer_examples(folder); %#ok<NASGU>
     names=nirp.tracerflowsheet.exampleNames();labels=["N = 2 analytical";"Flow-weighted parallel sum";"Former SEC01 exercise"];

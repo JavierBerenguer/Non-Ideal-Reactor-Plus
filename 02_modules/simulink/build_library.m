@@ -6,6 +6,7 @@ function libraryFile = build_library(folder)
 % =========================================================================
 
     repoRoot=fileparts(fileparts(mfilename('fullpath'))); addpath(repoRoot);
+    addpath(fullfile(fileparts(repoRoot),'01_core'));
     if nargin<1||isempty(folder),folder=fileparts(mfilename('fullpath'));end
     if ~isfolder(folder),mkdir(folder);end
     name='NirpLibrary'; libraryFile=fullfile(folder,[name '.slx']);

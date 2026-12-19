@@ -17,7 +17,8 @@ classdef NirpConvolutionTabTest < matlab.uitest.TestCase
             import matlab.unittest.fixtures.TemporaryFolderFixture
             fixture = testCase.applyFixture(TemporaryFolderFixture) ;
             testCase.Folder = fixture.Folder ;
-            testCase.Root = fileparts(fileparts(mfilename('fullpath'))) ;
+            testCase.Root = fullfile(fileparts(fileparts( ...
+                mfilename('fullpath'))), '02_modules') ;
             testCase.App = NonIdealReactorApp('ProgressFcn',@(~,~) [], ...
                 'Visible','off') ;
             figures = findall(groot, 'Type', 'Figure', ...

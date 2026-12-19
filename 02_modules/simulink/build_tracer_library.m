@@ -4,7 +4,7 @@ function libraryFile = build_tracer_library(folder)
 % Javier Berenguer Sabater
 % Created: October 22, 2026. Last update: October 22, 2026
 % =========================================================================
-    root=fileparts(fileparts(mfilename('fullpath')));addpath(root);if nargin<1||isempty(folder),folder=fileparts(mfilename('fullpath'));end;if ~isfolder(folder),mkdir(folder),end
+    root=fileparts(fileparts(mfilename('fullpath')));addpath(root);addpath(fullfile(fileparts(root),'01_core'));if nargin<1||isempty(folder),folder=fileparts(mfilename('fullpath'));end;if ~isfolder(folder),mkdir(folder),end
     name='NirpTracerLibrary';libraryFile=fullfile(folder,[name '.slx']);if bdIsLoaded(name),close_system(name,0),end;if isfile(libraryFile),delete(libraryFile),end
     new_system(name,'Library');cleanup=onCleanup(@()closeLoaded(name));set_param(name,'EnableLBRepository','on');
     labels={'Tracer Flowsheet','Tracer Source','Non-ideal Vessel','Tracer Splitter','Tracer Mixer','Tracer Monitor'};

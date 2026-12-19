@@ -7,7 +7,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
 
     methods (Test)
         function allNewPagesUseValidLocalLinksAndUserLanguage(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             pages = guidePages(root) ;
             for index = 1:numel(pages)
                 page = pages{index} ;
@@ -23,7 +24,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function blockPagesContainDialogImages(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             names = ["flowsheet-streams.html", "flowsheet-reactors.html", ...
                 "flowsheet-nonideal-reactor.html", ...
                 "flowsheet-units.html", "flowsheet-recycle-adjust.html", ...
@@ -39,7 +41,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function idealAndFlowsheetTopicsContainCurrentImages(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             guides = fullfile(root, 'docs', 'guides') ;
             pages = [matchingPages(guides, 'ideal-*.html'), ...
                 matchingPages(guides, 'flowsheet-*.html')] ;
@@ -67,7 +70,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function guideNamesAndLauncherImageMatchCurrentActions(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             ideal = string(fileread(fullfile(root, 'docs', ...
                 'IdealGuide.html'))) ;
             rtd = string(fileread(fullfile(root, 'docs', ...
@@ -86,7 +90,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function tracerHelpTargetsHaveAnchorsOnTheirOwnGuide(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             expected = { ...
                 'flowsheet', 'tracer-flowsheet.html' ; ...
                 'source', 'tracer-source.html' ; ...
@@ -107,7 +112,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function tracerGuideUsesCurrentNameAndTracerOnlyScope(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             home = string(fileread(fullfile(root, 'docs', ...
                 'TracerFlowsheetGuide.html'))) ;
             gettingStarted = string(fileread(fullfile(root, 'docs', ...
@@ -133,7 +139,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function requiredFlowsheetAnchorsExist(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             expected = { ...
                 'flowsheet-streams.html', 'stream' ; ...
                 'flowsheet-reactors.html', 'cstr' ; ...
@@ -164,7 +171,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function localGuideLinksStayWithinTheirOwnSet(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             [pageSets, setNames] = guidePageSets(root) ;
             assetsRoot = canonicalPath(fullfile(root, 'docs', 'assets')) ;
             assetsPrefix = [assetsRoot filesep] ;
@@ -202,7 +210,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function convolutionIsDocumentedAsTabSix(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             userGuide = string(fileread(fullfile(root, 'docs', 'UserGuide.html'))) ;
             convolutionPath = fullfile(root, 'docs', 'guides', ...
                 'tab-6-convolution.html') ;
@@ -226,7 +235,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function convolutionGuideCoversFinalIndependentWorkflows(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             page = fullfile(root, 'docs', 'guides', ...
                 'tab-6-convolution.html') ;
             html = string(fileread(page)) ;
@@ -275,7 +285,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function convolutionGuidesExcludeRemovedDataTreatment(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             pages = {fullfile(root, 'docs', 'guides', 'tab-6-convolution.html'), ...
                 fullfile(root, 'docs', 'guides', 'appendix-faq-troubleshooting.html'), ...
                 fullfile(root, 'docs', 'guides', 'appendix-glossary-symbols.html'), ...
@@ -293,7 +304,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function topicBreadcrumbsStartAtTheirOwnHome(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             cases = { ...
                 'ideal-*.html', ['<div class="crumbs"><a ' ...
                     'href="../IdealGuide.html">Ideal Reactor Design Guide</a>'] ; ...
@@ -350,7 +362,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function nonIdealTabPagesHavePreviousAndNextFooterLinks(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             pages = matchingPages(fullfile(root, 'docs', 'guides'), ...
                 'tab-*.html') ;
             for index = 1:numel(pages)
@@ -370,7 +383,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function legacyGuideContentIsPreserved(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             pages = guidePages(root) ;
             combined = "" ;
             imageSources = strings(0) ;
@@ -402,7 +416,8 @@ classdef NirpGuidesTest < matlab.unittest.TestCase
         end
 
         function topicPagesHaveCompleteNavigationAndStructure(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             names = ["ideal-main-window.html", "ideal-reactive-system.html", ...
                 "ideal-streams.html", "ideal-reactors.html", ...
                 "ideal-optimization.html", "ideal-utilities.html", ...

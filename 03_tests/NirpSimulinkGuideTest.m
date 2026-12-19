@@ -15,7 +15,8 @@ classdef NirpSimulinkGuideTest < matlab.unittest.TestCase
         end
 
         function guideContainsExamplesAndValidLocalResources(testCase)
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             docs = fullfile(root,'docs') ;
             guideFiles = [string(fullfile(docs,'FlowsheetGuide.html')); ...
                 string(fullfile(docs,'guides', ...

@@ -22,7 +22,7 @@ classdef ExamplesFixture < matlab.unittest.fixtures.Fixture
             fixture.Folder = temporaryFolder.Folder ;
             fixture.SimulinkFolder = fullfile( ...
                 fileparts(fileparts(fileparts(mfilename('fullpath')))), ...
-                'simulink') ;
+                '02_modules', 'simulink') ;
             fixture.FileGenerationConfig = Simulink.fileGenControl('getConfig') ;
             fixture.addTeardown(@() fixture.restoreEnvironment()) ;
 

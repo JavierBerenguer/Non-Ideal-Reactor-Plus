@@ -11,7 +11,7 @@ classdef NirpConnectedStreamSpecificationsTest < matlab.unittest.TestCase
         function buildExamples(testCase)
             import matlab.unittest.fixtures.TemporaryFolderFixture
             fixture=testCase.applyFixture(TemporaryFolderFixture);testCase.Folder=fixture.Folder;
-            repo=fileparts(fileparts(mfilename('fullpath')));addpath(fullfile(repo,'simulink'));addpath(testCase.Folder);
+            repo=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules');addpath(fullfile(repo,'simulink'));addpath(testCase.Folder);
             build_examples(testCase.Folder,["ex5_recycle_cstr" "ex49_reactor_separator_recycle"]);
             testCase.addTeardown(@()cleanup(testCase.Folder));
         end

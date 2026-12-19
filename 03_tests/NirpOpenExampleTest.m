@@ -16,7 +16,8 @@ classdef NirpOpenExampleTest < matlab.unittest.TestCase
             import matlab.unittest.fixtures.TemporaryFolderFixture
             fixture = testCase.applyFixture(TemporaryFolderFixture) ;
             testCase.Folder = fixture.Folder ;
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             testCase.SimulinkFolder = fullfile(root,'simulink') ;
             addpath(testCase.SimulinkFolder) ;
             testCase.FileGenerationConfig = Simulink.fileGenControl('getConfig') ;

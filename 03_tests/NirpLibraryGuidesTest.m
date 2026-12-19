@@ -8,7 +8,8 @@ classdef NirpLibraryGuidesTest < matlab.unittest.TestCase
     methods (Test)
         function everyLibraryBlockOpensItsDialogGuide(testCase)
             import matlab.unittest.fixtures.TemporaryFolderFixture
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             fixture = testCase.applyFixture(TemporaryFolderFixture) ;
             simulinkFolder = fullfile(root, 'simulink') ;
             addpath(simulinkFolder) ;
@@ -49,7 +50,8 @@ classdef NirpLibraryGuidesTest < matlab.unittest.TestCase
 
         function everyTracerLibraryBlockOpensItsTopicGuide(testCase)
             import matlab.unittest.fixtures.TemporaryFolderFixture
-            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            root = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             fixture = testCase.applyFixture(TemporaryFolderFixture) ;
             simulinkFolder = fullfile(root, 'simulink') ;
             addpath(simulinkFolder) ;

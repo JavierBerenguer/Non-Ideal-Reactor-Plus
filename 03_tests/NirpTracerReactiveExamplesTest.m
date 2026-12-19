@@ -8,7 +8,7 @@ classdef NirpTracerReactiveExamplesTest < matlab.unittest.TestCase
     methods (TestMethodSetup)
         function setup(testCase)
             fixture=testCase.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);testCase.Folder=fixture.Folder;
-            addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))),'simulink'));
+            addpath(fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules','simulink'));
             testCase.addTeardown(@()cleanup());
         end
     end

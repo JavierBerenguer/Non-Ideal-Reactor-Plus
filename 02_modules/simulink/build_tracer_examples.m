@@ -5,6 +5,7 @@ function modelFiles = build_tracer_examples(folder,only)
 % Created: October 22, 2026. Last update: November 3, 2026
 % =========================================================================
     root=fileparts(fileparts(mfilename('fullpath')));addpath(root);
+    addpath(fullfile(fileparts(root),'01_core'));
     if nargin<1||isempty(folder),folder=fullfile(fileparts(mfilename('fullpath')),'tracer_examples');end
     if ~isfolder(folder),mkdir(folder),end
     definitions={ ...

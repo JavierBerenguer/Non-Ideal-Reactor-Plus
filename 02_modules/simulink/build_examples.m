@@ -7,6 +7,7 @@ function modelFiles = build_examples(folder,only)
 % =========================================================================
 
     repoRoot=fileparts(fileparts(mfilename('fullpath'))); addpath(repoRoot);
+    addpath(fullfile(fileparts(repoRoot),'01_core'));
     if nargin<1||isempty(folder),folder=fullfile(fileparts(mfilename('fullpath')),'examples');end
     if ~isfolder(folder),mkdir(folder);end
     if ~contains([path pathsep],[folder pathsep]),addpath(folder);end

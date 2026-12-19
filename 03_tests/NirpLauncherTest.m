@@ -193,7 +193,8 @@ classdef NirpLauncherTest < matlab.uitest.TestCase
         end
 
         function idealGuideUsesExistingImagesAndUserLanguage(testCase)
-            rootDir = fileparts(fileparts(mfilename('fullpath'))) ;
+            rootDir = fullfile(fileparts(fileparts(mfilename('fullpath'))), ...
+                '02_modules') ;
             guidePath = fullfile(rootDir, 'docs', 'IdealGuide.html') ;
             testCase.verifyTrue(isfile(guidePath)) ;
             guideText = fileread(guidePath) ;

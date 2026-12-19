@@ -380,7 +380,7 @@ end
 function verifyGuideTarget(testCase,relativePath)
     root=fileparts(fileparts(mfilename('fullpath')));
     parts=split(relativePath,'#');
-    target=fullfile(root,'docs',strrep(char(parts(1)),'/',filesep));
+    target=fullfile(root,'02_modules','docs',strrep(char(parts(1)),'/',filesep));
     testCase.verifyTrue(isfile(target),target);
     if numel(parts)>1
         html=string(fileread(target));

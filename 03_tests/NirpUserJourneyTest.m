@@ -18,7 +18,7 @@ classdef NirpUserJourneyTest < matlab.uitest.TestCase
         function buildLibrary(testCase)
             import matlab.unittest.fixtures.TemporaryFolderFixture
             fixture=testCase.applyFixture(TemporaryFolderFixture);testCase.Folder=fixture.Folder;
-            repository=fileparts(fileparts(mfilename('fullpath')));addpath(fullfile(repository,'simulink'));addpath(testCase.Folder);
+            repository=fullfile(fileparts(fileparts(mfilename('fullpath'))),'02_modules');addpath(fullfile(repository,'simulink'));addpath(testCase.Folder);
             testCase.FileGenerationConfig=Simulink.fileGenControl('getConfig');
             Simulink.fileGenControl('set','CacheFolder',fullfile(testCase.Folder,'cache'), ...
                 'CodeGenFolder',fullfile(testCase.Folder,'codegen'),'createDir',true);

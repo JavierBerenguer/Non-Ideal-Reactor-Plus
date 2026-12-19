@@ -13,7 +13,8 @@ classdef NirpConvolutionSessionsTest < matlab.unittest.TestCase
 
     methods (TestMethodSetup)
         function openApp(testCase)
-            testCase.Root = fileparts(fileparts(mfilename('fullpath'))) ;
+            testCase.Root = fullfile(fileparts(fileparts( ...
+                mfilename('fullpath'))), '02_modules') ;
             testCase.App = NonIdealReactorApp('ProgressFcn',@(~,~) [], ...
                 'Visible','off') ;
             figures = findall(groot, 'Type', 'Figure', ...

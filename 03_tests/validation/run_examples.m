@@ -4,8 +4,10 @@
 % Created: October 2, 2026. Last update: October 2, 2026
 % =========================================================================
 
-repoRoot=fileparts(fileparts(mfilename('fullpath'))); addpath(repoRoot);
-exampleFolder=fullfile(fileparts(mfilename('fullpath')),'examples');
+repoRoot=fileparts(fileparts(fileparts(mfilename('fullpath'))));
+moduleRoot=fullfile(repoRoot,'02_modules');
+addpath(fullfile(repoRoot,'01_core'));addpath(moduleRoot);addpath(fullfile(moduleRoot,'simulink'));
+exampleFolder=fullfile(moduleRoot,'simulink','examples');
 fileGenerationConfig=Simulink.fileGenControl('getConfig');
 generatedFolder=tempname;mkdir(generatedFolder);
 Simulink.fileGenControl('set','CacheFolder',fullfile(generatedFolder,'cache'), ...
