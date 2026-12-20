@@ -1694,6 +1694,8 @@ classdef DesignWorkspaceTab < handle
                 obj.DW_refreshOptimizationConstraintTable(true) ;
                 obj.DesignState.lastSolutions.optimizationResult = [] ;
                 obj.DW_refreshOptimization() ;
+                obj.DesignState.lastSolutions.reactiveResult = [] ;
+                obj.DW_refreshReactive() ;
                 obj.App.updateStatus('ReactionSys loaded for Design workspace') ;
             catch ME
                 uialert(obj.App.UIFigure, ME.message, 'Reaction System Error') ;
@@ -1709,6 +1711,8 @@ classdef DesignWorkspaceTab < handle
                 obj.DesignState.reactionSpec.feedStream = F ;
                 obj.DW_refreshChemicalSelectors() ;
                 obj.DW_resetOptimizationTables() ;
+                obj.DesignState.lastSolutions.reactiveResult = [] ;
+                obj.DW_refreshReactive() ;
                 obj.App.updateStatus('Feed Stream loaded for Design workspace') ;
             catch ME
                 uialert(obj.App.UIFigure, ME.message, 'Feed Stream Error') ;
@@ -2847,7 +2851,12 @@ classdef DesignWorkspaceTab < handle
                 return
             end
 
-            functionalIndices = obj.App.getFunctionalReactantIndices(RS, feedStream.concentration(:)') ;
+            feedConcentration = feedStream.concentration(:)' ;
+            if numel(feedConcentration) ~= nComp
+                return
+            end
+
+            functionalIndices = obj.App.getFunctionalReactantIndices(RS, feedConcentration) ;
             if isempty(functionalIndices)
                 return
             end

@@ -172,6 +172,112 @@ classdef NirpLauncherTest < matlab.uitest.TestCase
             testCase.verifyEqual(statusBar(1).Position, [0 0 1600 22]) ;
         end
 
+        function reactiveResultsClearAfterSuccessfulInputLoads(testCase)
+            harness = reactiveHarness(testCase) ;
+            [reactionSystem, feedStream] = reactiveExample('firstOrderLiquid') ;
+            loadReactiveInputs(harness, reactionSystem, feedStream) ;
+            invokeControl(harness.ComputeButton) ;
+            verifyReactiveResultPresent(testCase, harness, 2) ;
+
+            [replacementSystem, replacementFeed] = ...
+                reactiveExample('firstOrderLiquid') ;
+            assignin('base', 'T253ReactionSystem', replacementSystem) ;
+            testCase.verifyWarningFree(@() invokeControl( ...
+                harness.LoadReactionSystemButton)) ;
+            verifyReactiveResultEmpty(testCase, harness) ;
+
+            loadReactiveInputs(harness, reactionSystem, feedStream) ;
+            invokeControl(harness.ComputeButton) ;
+            assignin('base', 'T253FeedStream', replacementFeed) ;
+            testCase.verifyWarningFree(@() invokeControl( ...
+                harness.LoadFeedStreamButton)) ;
+            verifyReactiveResultEmpty(testCase, harness) ;
+        end
+
+        function reactiveInputsCanGrowFromTwoToFourComponents(testCase)
+            harness = reactiveHarness(testCase) ;
+            [twoComponentSystem, twoComponentFeed] = ...
+                reactiveExample('firstOrderLiquid') ;
+            [fourComponentSystem, fourComponentFeed] = ...
+                reactiveExample('problem40Gas') ;
+            loadReactiveInputs(harness, twoComponentSystem, ...
+                twoComponentFeed) ;
+            invokeControl(harness.ComputeButton) ;
+
+            assignin('base', 'T253ReactionSystem', fourComponentSystem) ;
+            testCase.verifyWarningFree(@() invokeControl( ...
+                harness.LoadReactionSystemButton)) ;
+            verifyReactiveResultEmpty(testCase, harness) ;
+            testCase.verifyWarningFree(@() setDropdownValue( ...
+                harness.MetricDropdown, 'Yield')) ;
+            testCase.verifyWarningFree(@() selectDifferentValue( ...
+                harness.ConcentrationDropdown)) ;
+
+            assignin('base', 'T253FeedStream', fourComponentFeed) ;
+            testCase.verifyWarningFree(@() invokeControl( ...
+                harness.LoadFeedStreamButton)) ;
+            verifyReactiveResultEmpty(testCase, harness) ;
+            testCase.verifyWarningFree(@() setDropdownValue( ...
+                harness.MetricDropdown, 'Selectivity')) ;
+            testCase.verifyWarningFree(@() selectDifferentValue( ...
+                harness.ConcentrationDropdown)) ;
+            testCase.verifyWarningFree(@() invokeControl( ...
+                harness.ComputeButton)) ;
+
+            verifyReactiveResultPresent(testCase, harness, 4) ;
+        end
+
+        function failedReactiveInputLoadsPreserveResult(testCase)
+            harness = reactiveHarness(testCase) ;
+            [reactionSystem, feedStream] = reactiveExample('firstOrderLiquid') ;
+            loadReactiveInputs(harness, reactionSystem, feedStream) ;
+            invokeControl(harness.ComputeButton) ;
+            summaryBefore = harness.ResultTable.Data ;
+            concentrationsBefore = harness.CoutTable.Data ;
+
+            harness.ReactionSystemField.Value = 'T253MissingVariable' ;
+            reactionSystemError = captureCallbackError( ...
+                harness.LoadReactionSystemButton) ;
+            testCase.verifyNotEmpty(reactionSystemError) ;
+            testCase.verifyEqual(harness.ResultTable.Data, summaryBefore) ;
+            testCase.verifyEqual(harness.CoutTable.Data, ...
+                concentrationsBefore) ;
+
+            assignin('base', 'T253WrongType', 42) ;
+            harness.FeedStreamField.Value = 'T253WrongType' ;
+            feedStreamError = captureCallbackError( ...
+                harness.LoadFeedStreamButton) ;
+            testCase.verifyNotEmpty(feedStreamError) ;
+            testCase.verifyEqual(harness.ResultTable.Data, summaryBefore) ;
+            testCase.verifyEqual(harness.CoutTable.Data, ...
+                concentrationsBefore) ;
+            testCase.verifyNotEmpty(harness.Axes.Children) ;
+        end
+
+        function savedReactiveResultRemainsVisibleAfterLoadingSession(testCase)
+            harness = reactiveHarness(testCase) ;
+            [reactionSystem, feedStream] = reactiveExample('firstOrderLiquid') ;
+            loadReactiveInputs(harness, reactionSystem, feedStream) ;
+            invokeControl(harness.ComputeButton) ;
+            expectedSummary = harness.ResultTable.Data ;
+            expectedConcentrations = harness.CoutTable.Data ;
+            sessionFile = [tempname '.mat'] ;
+            testCase.addTeardown(@() deleteIfPresent(sessionFile)) ;
+            harness.App.saveSessionToFile(sessionFile, ...
+                'reactive-result-regression') ;
+
+            [replacementSystem, ~] = reactiveExample('problem40Gas') ;
+            assignin('base', 'T253ReactionSystem', replacementSystem) ;
+            invokeControl(harness.LoadReactionSystemButton) ;
+            verifyReactiveResultEmpty(testCase, harness) ;
+            harness.App.loadSessionFromFile(sessionFile) ;
+
+            testCase.verifyEqual(harness.ResultTable.Data, expectedSummary) ;
+            testCase.verifyEqual(harness.CoutTable.Data, ...
+                expectedConcentrations) ;
+            testCase.verifyNotEmpty(harness.Axes.Children) ;
+        end
+
     end
 
     methods (Test, TestTags = {'Interactive'})
@@ -293,6 +399,123 @@ end
 function value = button(figureHandle, text)
     values = findall(figureHandle, 'Type', 'uibutton', 'Text', text) ;
     value = values(1) ;
+end
+
+function harness = reactiveHarness(testCase)
+root = fileparts(fileparts(mfilename('fullpath'))) ;
+app = NonIdealReactorApp('ProgressFcn', @(~,~) [], 'Visible','off') ;
+testCase.addTeardown(@() deleteIfValid(app)) ;
+testCase.addTeardown(@() clearReactiveWorkspaceVariables()) ;
+figureHandle = findall(groot, 'Type', 'Figure', ...
+    'Name', 'RTD Analysis', 'Visible', 'off') ;
+designTab = findall(figureHandle, 'Type', 'uitab', ...
+    'Title', 'Design & Optimization') ;
+reactiveTab = findall(designTab, 'Type', 'uitab', ...
+    'Title', 'Reactive Performance') ;
+fields = findall(reactiveTab, 'Type', 'uieditfield') ;
+fieldTooltips = string({fields.Tooltip}) ;
+reactionSystemField = fields(contains(fieldTooltips, ...
+    'ReactionSys object')) ;
+feedStreamField = fields(contains(fieldTooltips, 'feed Stream')) ;
+tables = findall(reactiveTab, 'Type', 'uitable') ;
+resultTable = tables(arrayfun(@(value) ...
+    strcmp(value.ColumnName{1}, 'Model'), tables)) ;
+coutTable = tables(arrayfun(@(value) ...
+    strcmp(value.ColumnName{1}, 'Component'), tables)) ;
+dropdowns = findall(reactiveTab, 'Type', 'uidropdown') ;
+metricDropdown = dropdowns(arrayfun(@(value) ...
+    isequal(string(value.Items), ...
+    ["Conversion" "Selectivity" "Yield"]), dropdowns)) ;
+concentrationDropdown = dropdowns(arrayfun(@(value) ...
+    any(strcmp(string(value.Items), 'mol/m^3')), dropdowns)) ;
+
+testCase.assertNumElements(figureHandle, 1) ;
+testCase.assertNumElements(designTab, 1) ;
+testCase.assertNumElements(reactiveTab, 1) ;
+testCase.assertNumElements(reactionSystemField, 1) ;
+testCase.assertNumElements(feedStreamField, 1) ;
+testCase.assertNumElements(resultTable, 1) ;
+testCase.assertNumElements(coutTable, 1) ;
+testCase.assertNumElements(metricDropdown, 1) ;
+testCase.assertNumElements(concentrationDropdown, 1) ;
+
+harness = struct( ...
+    'App', app, ...
+    'ReactionSystemField', reactionSystemField, ...
+    'FeedStreamField', feedStreamField, ...
+    'LoadReactionSystemButton', button(reactiveTab, ...
+        'Load ReactionSys'), ...
+    'LoadFeedStreamButton', button(reactiveTab, 'Load Feed Stream'), ...
+    'ComputeButton', button(reactiveTab, ...
+        'Compute Reactive Performance'), ...
+    'MetricDropdown', metricDropdown, ...
+    'ConcentrationDropdown', concentrationDropdown, ...
+    'ResultTable', resultTable, ...
+    'CoutTable', coutTable, ...
+    'Axes', findall(reactiveTab, 'Type', 'axes')) ;
+testCase.assertNumElements(harness.Axes, 1) ;
+harness.ReactionSystemField.Value = 'T253ReactionSystem' ;
+harness.FeedStreamField.Value = 'T253FeedStream' ;
+app.loadSessionFromFile(fullfile(root, '02_modules', 'saves', ...
+    'SE51.mat')) ;
+harness.ReactionSystemField.Value = 'T253ReactionSystem' ;
+harness.FeedStreamField.Value = 'T253FeedStream' ;
+end
+
+function [reactionSystem, feedStream] = reactiveExample(name)
+example = nirp.pkg.examples.(name) ;
+reactionSystem = nirp.pkg.toReactionSys(example) ;
+feedNames = nirp.pkg.feedNames(example) ;
+feedStream = nirp.stream.toStream(nirp.pkg.feedStream( ...
+    example, feedNames(1))) ;
+end
+
+function loadReactiveInputs(harness, reactionSystem, feedStream)
+assignin('base', 'T253ReactionSystem', reactionSystem) ;
+assignin('base', 'T253FeedStream', feedStream) ;
+invokeControl(harness.LoadReactionSystemButton) ;
+invokeControl(harness.LoadFeedStreamButton) ;
+end
+
+function invokeControl(control)
+feval(control.ButtonPushedFcn, control, []) ;
+end
+
+function setDropdownValue(dropdown, value)
+dropdown.Value = value ;
+feval(dropdown.ValueChangedFcn, dropdown, []) ;
+end
+
+function selectDifferentValue(dropdown)
+items = string(dropdown.Items) ;
+nextValue = items(find(items ~= string(dropdown.Value), 1)) ;
+setDropdownValue(dropdown, nextValue) ;
+end
+
+function verifyReactiveResultEmpty(testCase, harness)
+testCase.verifyEmpty(harness.ResultTable.Data) ;
+testCase.verifyEmpty(harness.CoutTable.Data) ;
+testCase.verifyEmpty(harness.Axes.Children) ;
+end
+
+function verifyReactiveResultPresent(testCase, harness, componentCount)
+testCase.verifySize(harness.ResultTable.Data, [4 4]) ;
+testCase.verifySize(harness.CoutTable.Data, [componentCount 6]) ;
+testCase.verifyNotEmpty(harness.Axes.Children) ;
+end
+
+function exception = captureCallbackError(control)
+exception = [] ;
+try
+    invokeControl(control) ;
+catch caughtException
+    exception = caughtException ;
+end
+end
+
+function clearReactiveWorkspaceVariables()
+evalin('base', ['clear T253ReactionSystem T253FeedStream ' ...
+    'T253MissingVariable T253WrongType']) ;
 end
 
 function failAction()
