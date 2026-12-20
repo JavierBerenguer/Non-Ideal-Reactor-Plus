@@ -261,13 +261,8 @@ function field=drop(grid,row,col,label,items),text=uilabel(grid,'Text',label,'Ho
 function group=radioGroup(grid,rows,cols,title,items,callback),group=uibuttongroup(grid,'Title',title,'SelectionChangedFcn',callback);group.Layout.Row=rows;group.Layout.Column=cols;for i=1:numel(items),hidden=strcmp(items{i},'Select...');uiradiobutton(group,'Text',items{i},'Position',[10+max(i-1-any(strcmp(items,'Select...')),0)*140 8 130 22],'Visible',onoff(~hidden));end;end
 function selectRadio(group,value),b=group.Children;i=find(strcmp({b.Text},value),1);if ~isempty(i),group.SelectedObject=b(i);end,end
 function rowvis(grid,row,columns,flag),children=grid.Children;for i=1:numel(children),if any(children(i).Layout.Row==row)&&any(ismember(children(i).Layout.Column,columns)),children(i).Visible=onoff(flag);end,end,end
-function value=onoff(flag),if flag,value='on';else,value='off';end,end
-function flag=ison(value),if islogical(value)||isnumeric(value),flag=logical(value);else,flag=strcmp(value,'on')||strcmp(value,'1');end,end
 function value=n(x),if isempty(x),value='NaN';else,value=num2str(x,17);end,end
-function value=fieldNumber(field),value=field.Value;if isempty(value),value=NaN;end,end
-function value=changedValue(event),if (isstruct(event)&&isfield(event,'NewData'))||(~isstruct(event)&&isprop(event,'NewData')),value=event.NewData;else,value=event.Value;end,end
 function value=optionalValue(field),value=str2double(field.Value);if ~(isfinite(value)||isnan(value)),error('nirp:flowsheet:invalidParameter','Optional temperature must be numeric or NaN.');end,end
-function styleDof(field,state,message),field.BackgroundColor=[1 1 1];field.FontColor=[0 0 0];field.FontAngle='normal';field.Tooltip=char(message);switch char(state),case 'specified',field.FontColor=[0.15 0.25 0.55];case 'calculated',field.BackgroundColor=[0.92 0.92 0.92];field.FontAngle='italic';case 'empty',field.BackgroundColor=[1 0.90 0.90];case 'external',field.BackgroundColor=[0.88 0.88 0.88];case 'conflict',field.BackgroundColor=[1 0.72 0.72];end,end
 function text=reactionLabel(index,coefficients,names)
     sides={'',''};for side=1:2,if side==1,c=-min(coefficients,0);else,c=max(coefficients,0);end
         terms=strings(0,1);for k=find(c>0),if abs(c(k)-1)<1e-12,terms(end+1)=names(k);else,terms(end+1)=sprintf('%g %s',c(k),names(k));end,end %#ok<AGROW>

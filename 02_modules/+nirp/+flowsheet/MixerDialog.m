@@ -63,4 +63,3 @@ classdef MixerDialog < handle
         end
     end
 end
-function s=label(v),if isempty(v),s='<missing>';else,s=char(strjoin(string(v),', '));end,end

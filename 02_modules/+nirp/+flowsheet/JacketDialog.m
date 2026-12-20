@@ -176,10 +176,7 @@ function [field,units]=textqty(grid,row,label,category),text=uilabel(grid,'Text'
 function field=textfield(grid,row,label),text=uilabel(grid,'Text',label,'HorizontalAlignment','right');text.Layout.Row=row;text.Layout.Column=1;field=uieditfield(grid,'text');field.Layout.Row=row;field.Layout.Column=[2 3];end
 function [field,text]=drop(grid,row,label,items),text=uilabel(grid,'Text',label,'HorizontalAlignment','right');text.Layout.Row=row;text.Layout.Column=4;field=uidropdown(grid,'Items',items);field.Layout.Row=row;field.Layout.Column=[5 6];end
 function label=portLabel(grid,row),label=uilabel(grid,'Text','From input port','FontAngle','italic','Visible','off');label.Layout.Row=row;label.Layout.Column=2;end
-function value=onoff(flag),if flag,value='on';else,value='off';end,end
-function flag=ison(value),if islogical(value)||isnumeric(value),flag=logical(value);else,flag=strcmp(value,'on')||strcmp(value,'1');end,end
 function value=n(x),if isempty(x),value='NaN';else,value=num2str(x,17);end,end
-function value=changedValue(event),if (isstruct(event)&&isfield(event,'NewData'))||(~isstruct(event)&&isprop(event,'NewData')),value=event.NewData;else,value=event.Value;end,end
 function value=signalName(port),value='<missing>';line=get_param(port,'Line');if line==-1,return,end;source=get_param(line,'SrcBlockHandle');if source~=-1,value=get_param(source,'Name');end,end
 function value=signalDestinations(port),value='<missing>';line=get_param(port,'Line');if line==-1,return,end;dest=get_param(line,'DstBlockHandle');dest=dest(dest~=-1);if ~isempty(dest),value=char(strjoin(string(arrayfun(@(h)get_param(h,'Name'),dest,'UniformOutput',false)),', '));end,end
 function result=emptyResult(),result=struct('values',struct(),'origins',struct(),'states',struct(),'messages',"Mode is required.",'status','missing','missingCount',1,'missing',"mode",'conflicts',strings(0,1));end

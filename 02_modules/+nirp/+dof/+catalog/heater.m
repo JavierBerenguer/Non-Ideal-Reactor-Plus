@@ -39,5 +39,3 @@ function [in,rs]=thermo(context,v)
     end
     in=context.inlet;in.T=v.T_in;in.P=v.P_in;rs=context.RS;
 end
-function value=unit(options,name),value=options;value.displayUnit=name;end
-function value=relative(a,b),value=abs(a-b)/max([abs(a) abs(b) 1e-12]);end

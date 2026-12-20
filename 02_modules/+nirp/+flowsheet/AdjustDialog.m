@@ -295,7 +295,6 @@ function units=parameterUnits()
 end
 function text=numberText(value),if isempty(value),text='NaN';else,text=num2str(value,17);end,end
 function setNumeric(field,text),value=str2double(text);if isfinite(value),field.Value=value;else,field.Value=[];end,end
-function value=onoff(flag),if flag,value='on';else,value='off';end,end
 
 function targets=freeParameterPorts(model)
     targets=struct('Block',{},'Port',{},'Variable',{},'Category',{},'Label',{});

@@ -55,9 +55,7 @@ classdef SplitterDialog < handle
         function alertConflict(obj),if isvalid(obj.Figure)&&strcmp(obj.Figure.Visible,'on'),uialert(obj.Figure,obj.StatusLabel.Text,'Splitter','Icon','error');end,end
     end
 end
-function s=label(v),if isempty(v),s='<missing>';else,s=char(strjoin(string(v),', '));end,end
 function result=failure(n,message),values=struct();origins=struct();states=struct();names=strings(0,1);for i=1:n,for prefix={'f','F_out'},name=sprintf('%s%d',prefix{1},i);values.(name)=NaN;origins.(name)='empty';states.(name)='conflict';names(end+1)=string(name);end,end;result=struct('values',values,'origins',origins,'states',states,'messages',string(message),'status','conflict','missingCount',0,'missing',strings(0,1),'conflicts',names);end
-function writeProducerSpecs(block,specs),if isempty(fieldnames(specs)),set_param(block,'Specifications','{}');else,nirp.dof.writeSpecs(block,specs);end,end
 function state=previewState(block,n,specs)
     stored=str2num(get_param(block,'Fractions')); %#ok<ST2NM>
     if numel(stored)==n,state=nirp.dof.producerState(block,'InternalSpecifications',specs);return,end
@@ -66,4 +64,3 @@ function state=previewState(block,n,specs)
     result=nirp.dof.resolveProducer(model,'Splitter',get_param(block,'Name'),specs,output,struct('F_in',flow),struct('F_in','external'));
     state=struct('Result',result,'Output',output,'Inlet',inlet,'InletSource',source);
 end
-function value=onoff(flag),if flag,value='on';else,value='off';end,end

@@ -158,14 +158,10 @@ function [f,u]=qrow(g,row,labelText,category),t=uilabel(g,'Text',labelText,'Hori
 function [f,u]=simpleRow(g,row,labelText,items),t=uilabel(g,'Text',labelText,'HorizontalAlignment','right');t.Layout.Row=row;t.Layout.Column=1;f=uieditfield(g,'numeric','AllowEmpty','on','Value',[]);f.Layout.Row=row;f.Layout.Column=2;u=uidropdown(g,'Items',items);u.Layout.Row=row;u.Layout.Column=3;end
 function label=portLabel(grid,row),label=uilabel(grid,'Text','From input port','FontAngle','italic','Visible','off');label.Layout.Row=row;label.Layout.Column=5;end
 function setNumeric(field,text),value=str2double(text);if isfinite(value),field.Value=value;else,field.Value=[];end,end
-function value=changedValue(event),if (isstruct(event)&&isfield(event,'NewData'))||(~isstruct(event)&&isprop(event,'NewData')),value=event.NewData;else,value=event.Value;end,end
 function selectMode(group,value),buttons=group.Children;index=find(strcmp({buttons.Text},value),1);if ~isempty(index),group.SelectedObject=buttons(index);end,end
 function styleField(field,state,message),field.BackgroundColor=[1 1 1];field.FontColor=[0 0 0];field.FontAngle='normal';field.Tooltip=char(message);switch char(state),case 'specified',field.FontColor=[0.15 0.25 0.55];case 'calculated',field.BackgroundColor=[0.92 0.92 0.92];field.FontAngle='italic';case 'empty',field.BackgroundColor=[1 0.90 0.90];case 'external',field.BackgroundColor=[0.88 0.88 0.88];case 'conflict',field.BackgroundColor=[1 0.72 0.72];end,end
 function result=failure(names,message),values=struct();origins=struct();states=struct();for i=1:numel(names),values.(names{i})=NaN;origins.(names{i})='empty';states.(names{i})='conflict';end;result=struct('values',values,'origins',origins,'states',states,'messages',string(message),'status','conflict','missingCount',0,'missing',strings(0,1),'conflicts',string(names));end
 function value=number(x),if isempty(x),value='NaN';else,value=num2str(x,17);end,end
-function value=onoff(flag),if flag,value='on';else,value='off';end,end
-function value=label(names),if isempty(names),value='<missing>';else,value=char(strjoin(string(names),', '));end,end
-function writeProducerSpecs(block,specs),if isempty(fieldnames(specs)),set_param(block,'Specifications','{}');else,nirp.dof.writeSpecs(block,specs);end,end
 function state=previewState(block,specs,toutSource,dutySource)
     state=nirp.dof.producerState(block,'InternalSpecifications',specs);
     if strcmp(toutSource,get_param(block,'ToutSource'))&&strcmp(dutySource,get_param(block,'DutySource')),return,end

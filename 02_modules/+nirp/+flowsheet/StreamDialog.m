@@ -812,10 +812,6 @@ classdef StreamDialog < handle
             if inputQ,obj.QPortLabel.Text=nirp.flowsheet.receivedValue(obj.BlockPath,'Q','VolumetricFlow',obj.VolumetricFlowUnitDropDown.Value,1+inputT);end
         end
 
-        function flag=feedComplete(obj)
-            flag=~isempty(obj.LastResult)&&strcmp(obj.LastResult.status,'complete');
-        end
-
         function componentEdited(obj,event)
             if obj.Updating||obj.Role~="Feed",return,end
             row=event.Indices(1);column=event.Indices(2);keys={'','F','C','x','mdot','w'};key=keys{column};

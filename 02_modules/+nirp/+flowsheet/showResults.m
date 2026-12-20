@@ -341,12 +341,6 @@ function messages = messageTable(model,results,modelLoaded)
         'VariableNames',{'Severity','Block','Message'}) ;
 end
 
-function value = flowsheetDidNotConverge(results)
-    value = isfield(results,'Flowsheet') && isstruct(results.Flowsheet) && ...
-        isfield(results.Flowsheet,'notConverged') && ...
-        ~isempty(results.Flowsheet.notConverged) ;
-end
-
 function names = blockNames(paths)
     names = string(paths(:)) ;
     for i = 1:numel(names)
@@ -659,20 +653,6 @@ function info = connectedReactorInfo(model,block,diagnostics)
         if ~any(className==["nirp.blocks.CSTR","nirp.blocks.PFR"]),continue,end
         field=matlab.lang.makeValidName([char(string(model)) '_' get_param(destination,'Name')]);
         if isfield(diagnostics,field)&&isfield(diagnostics.(field),'lastInfo'),info=diagnostics.(field).lastInfo;return,end
-    end
-end
-
-function value = parameterSI(block,name,category)
-    source = get_param(block,[name 'Source']) ;
-    if strcmp(source,'Input port')
-        adjust = parameterSource(block,name) ;
-        entries = evalin('base','nirpResults.Diagnostics') ;
-        model = string(bdroot(block)) ; adjustName = string(get_param(adjust,'Name')) ;
-        field = matlab.lang.makeValidName(model+"_"+adjustName) ;
-        value = entries.(field).lastInfo.value ;
-    else
-        value = UnitConverterHelper.convertToSI(category, ...
-            str2double(get_param(block,name)),get_param(block,[name 'Unit'])) ;
     end
 end
 

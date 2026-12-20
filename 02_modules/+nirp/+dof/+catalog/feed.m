@@ -128,5 +128,4 @@ function solvers=fixedSumSolvers(parts,total)
     for i=1:numel(parts),target=parts{i};others=parts;others(i)=[];solvers.(target)=@(v)total-sumFields(v,others);end
 end
 function names=defaultNames(n),names=arrayfun(@(i)sprintf('component %d',i),1:n,'UniformOutput',false);end
-function value=sumFields(values,names),value=sum(cellfun(@(x)values.(x),names));end
 function value=relative(first,second),value=abs(first-second)/max([abs(first) abs(second) 1e-12]);end

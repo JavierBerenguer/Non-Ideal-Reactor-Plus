@@ -64,12 +64,6 @@ function value = feedIsDefined(block)
     end
 end
 
-function value = flowsheetDidNotConverge(results)
-    value = isfield(results,'Flowsheet') && isstruct(results.Flowsheet) && ...
-        isfield(results.Flowsheet,'notConverged') && ...
-        ~isempty(results.Flowsheet.notConverged) ;
-end
-
 function [status,message] = iterativeStatus(results,block,className)
     [status,message] = diagnosticStatus(results,block) ;
     entries = nirp.flowsheet.registry('list',bdroot(block)) ;

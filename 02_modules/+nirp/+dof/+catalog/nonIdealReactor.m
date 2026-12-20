@@ -48,8 +48,3 @@ function model = nonIdealReactor(context)
             merge(unit(positive,'1'),struct('missingLabel','Peclet number')));
     end
 end
-
-function value=option(context,name,default),value=default;if isstruct(context)&&isfield(context,name),value=context.(name);end,end
-function value=unit(options,name),value=options;value.displayUnit=name;end
-function value=merge(a,b),value=a;n=fieldnames(b);for i=1:numel(n),value.(n{i})=b.(n{i});end,end
-function value=relative(a,b),value=abs(a-b)/max([abs(a) abs(b) 1e-12]);end

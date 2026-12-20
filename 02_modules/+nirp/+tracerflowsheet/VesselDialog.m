@@ -48,7 +48,6 @@ classdef VesselDialog < handle
             if isequal(file,0),return,end
             obj.importFile(fullfile(folder,file));
         end
-        function setSession(obj,path),obj.setSessionFile(path);end
         function setSessionFile(obj,path)
             obj.OriginDropDown.Value='Session';obj.SessionField.Value=char(path);obj.refreshControls();
         end

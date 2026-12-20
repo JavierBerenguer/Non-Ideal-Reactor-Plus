@@ -37,7 +37,6 @@ function [n,names]=componentData(context)
     if isstruct(context)&&isfield(context,'components')&&isfield(context.components,'name'),candidate=cellstr(string({context.components.name}));if numel(candidate)==n,names=candidate;end,end
 end
 function output=nm(prefix,index),output=[prefix num2str(index)];end
-function value=sumFields(values,names),value=sum(cellfun(@(x)values.(x),names));end
 function value=sumOtherWithTarget(values,names,target),other=names;other(strcmp(other,target))=[];value=sumFields(values,other);end
 function value=rel(a,b),value=abs(a-b)/max([abs(a) abs(b) 1e-12]);end
 function value=ratio(numerator,denominator),if denominator==0&&numerator==0,value=0;else,value=numerator/denominator;end,end

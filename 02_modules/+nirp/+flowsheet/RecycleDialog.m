@@ -147,5 +147,4 @@ end
 function label(grid,row,text),l=uilabel(grid,'Text',text,'HorizontalAlignment','right');place(l,row,1);end
 function heading(grid,row,text),l=uilabel(grid,'Text',text,'FontWeight','bold');place(l,row,[1 4]);end
 function place(item,row,column),item.Layout.Row=row;item.Layout.Column=column;end
-function value=onoff(flag),if flag,value='on';else,value='off';end,end
 function value=n(x),if isempty(x),value='NaN';else,value=num2str(x,17);end,end
