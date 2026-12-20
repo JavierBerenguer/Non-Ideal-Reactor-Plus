@@ -12,7 +12,7 @@ function toolboxFile = package_toolbox(outputFolder)
         outputFolder (1,:) char = fileparts(fileparts( ...
             mfilename('fullpath')))
     end
-    version = '1.0.0' ;
+    version = '1.1.0' ;
     repoRoot = fileparts(fileparts(mfilename('fullpath'))) ;
     trackedFiles = gitTrackedApplicationFiles(repoRoot) ;
     if ~isfolder(outputFolder), mkdir(outputFolder) ; end

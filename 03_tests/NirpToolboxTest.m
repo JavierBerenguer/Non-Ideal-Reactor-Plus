@@ -92,7 +92,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
         function packageHasRequiredMetadata(testCase)
             toolboxFile = package_toolbox(fullfile(testCase.Folder,'metadata')) ;
             testCase.verifyEqual(string(matlab.addons.toolbox.toolboxVersion( ...
-                toolboxFile)),"1.0.0") ;
+                toolboxFile)),"1.1.0") ;
             unpacked = fullfile(testCase.Folder,'metadata-unpacked') ;
             unzip(toolboxFile,unpacked) ;
             manifests = dir(fullfile(unpacked,'**','*.xml')) ;
