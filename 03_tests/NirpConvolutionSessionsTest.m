@@ -2,7 +2,7 @@ classdef NirpConvolutionSessionsTest < matlab.unittest.TestCase
     % NirpConvolutionSessionsTest verifies the saved convolution examples.
     % =========================================================================
     % Javier Berenguer Sabater
-    % Created: October 21, 2026. Last update: November 24, 2026
+    % Created: October 21, 2026. Last update: December 20, 2026
     % =========================================================================
 
     properties
@@ -48,6 +48,26 @@ classdef NirpConvolutionSessionsTest < matlab.unittest.TestCase
                 tolerance = 1e-9 * max(1, max(abs(reference), [], 'all')) ;
                 testCase.verifyEqual(actual, reference, 'AbsTol', tolerance, ...
                     char(names(k))) ;
+            end
+        end
+
+        function regeneratedSessionsLoad(testCase)
+            % The example generator must write sessions that the app can open.
+            import matlab.unittest.fixtures.PathFixture
+            import matlab.unittest.fixtures.TemporaryFolderFixture
+            folder = testCase.applyFixture(TemporaryFolderFixture).Folder ;
+            testCase.applyFixture(PathFixture(fullfile( ...
+                fileparts(mfilename('fullpath')), 'examples'))) ;
+            evalc('create_solved_example_sessions(''all'', folder)') ;
+            files = dir(fullfile(folder, 'SE*.mat')) ;
+            testCase.assertGreaterThanOrEqual(numel(files), 20) ;
+            for k = 1:numel(files)
+                try
+                    testCase.App.loadSessionFromFile( ...
+                        fullfile(folder, files(k).name)) ;
+                catch exception
+                    testCase.verifyFail([files(k).name ': ' exception.message]) ;
+                end
             end
         end
     end

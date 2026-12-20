@@ -1,8 +1,12 @@
-function create_solved_example_sessions(scope)
+function create_solved_example_sessions(scope, saveDir)
 % create_solved_example_sessions
 % Build saved sessions (.mat) for solved examples 51-64 where feasible and
 % write a markdown registry describing which ones match well, partially, or
 % cannot be reproduced directly from the current app / transcribed data.
+%
+% create_solved_example_sessions(scope, saveDir) writes the sessions and the
+% registry to saveDir. Without saveDir it OVERWRITES the distributed sessions
+% in 02_modules/saves, which are the reference results of the tests.
 %
 % Convolution session registry:
 %   SECT01 -> Topic 4, example 1 (PDF pages 13-14)
@@ -24,8 +28,14 @@ scope = validatestring(scope, {'all', 'convolution'}) ;
 
 toolboxDir = fileparts(mfilename('fullpath')) ;
 projectDir = fileparts(fileparts(toolboxDir)) ;
-saveDir = fullfile(projectDir, '02_modules', 'saves') ;
-reportPath = fullfile(fileparts(projectDir), 'Problemas resueltos', 'SE_session_registry.md') ;
+if nargin < 2
+    saveDir = fullfile(projectDir, '02_modules', 'saves') ;
+    reportDir = fullfile(fileparts(projectDir), 'Problemas resueltos') ;
+else
+    saveDir = char(saveDir) ;
+    reportDir = saveDir ;
+end
+reportPath = fullfile(reportDir, 'SE_session_registry.md') ;
 
 if ~exist(saveDir, 'dir')
     mkdir(saveDir) ;
@@ -140,6 +150,9 @@ records_unresolved{end+1} = struct('exercise', '57', 'files', {{}}, ...
 records_unresolved{end+1} = struct('exercise', '63', 'files', {{}}, ...
     'notes', 'Ejercicio omitido en la transcripcion porque depende de figuras.' ) ;
 
+if ~exist(reportDir, 'dir')
+    mkdir(reportDir) ;
+end
 writeRegistry(reportPath, records_good, records_partial, records_unresolved) ;
 fprintf('Solved example sessions created. Registry written to:\n%s\n', reportPath) ;
 end
@@ -261,6 +274,9 @@ sessionLow.prediction = makePredictionState(RS, 'RS_SE58', streamLow, 'feed_SE58
 sessionLow.shared.seg_model = segLow ;
 sessionLow.shared.mm_model = mmLow ;
 sessionLow.shared.displayCache = struct() ;
+% Set explicitly: otherwise the app keeps the method of the previous session.
+sessionLow.tis = struct('inputMethod', 'Manual') ;
+sessionLow.dispersion = struct('inputMethod', 'Manual') ;
 
 sessionHigh = baseSession('SE58_high', 'Prediction Models', rtd) ;
 sessionHigh.rtd = makeEquationRtdState('2*exp(-2*t)', fieldState(tau_h, 'h'), fieldState(1, 'L/h'), 'h', 'L') ;
@@ -268,6 +284,8 @@ sessionHigh.prediction = makePredictionState(RS, 'RS_SE58', streamHigh, 'feed_SE
 sessionHigh.shared.seg_model = segHigh ;
 sessionHigh.shared.mm_model = mmHigh ;
 sessionHigh.shared.displayCache = struct() ;
+sessionHigh.tis = struct('inputMethod', 'Manual') ;
+sessionHigh.dispersion = struct('inputMethod', 'Manual') ;
 
 note = sprintf(['Se han creado dos sesiones (baja y alta concentracion). ' ...
     'Para reproducir el solucionario ha sido necesario usar a = 1 h^-1 en lugar de 0.5; ' ...
@@ -693,7 +711,7 @@ state.equation = '' ;
 state.equationTStart = '0' ;
 state.equationTEnd = '10' ;
 state.equationTimeUnit = timeUnit ;
-state.equationNpts = '1000' ;
+state.equationNpts = 1000 ;
 state.dataType = 'Pulse C(t)' ;
 state.dataTable = cell(0, 2) ;
 state.exportName = '' ;
@@ -715,7 +733,7 @@ state.equation = '' ;
 state.equationTStart = '0' ;
 state.equationTEnd = num2str(max(tValues)) ;
 state.equationTimeUnit = timeUnit ;
-state.equationNpts = '1000' ;
+state.equationNpts = 1000 ;
 end
 
 function state = makeEquationRtdState(equationText, tauField, qvField, timeUnit, volumeUnit)
@@ -724,7 +742,7 @@ state.equation = equationText ;
 state.equationTStart = '0' ;
 state.equationTEnd = '10' ;
 state.equationTimeUnit = timeUnit ;
-state.equationNpts = '2000' ;
+state.equationNpts = 2000 ;
 end
 
 function state = makeTisRtdState(N, tauValue, timeUnit, qvField, volumeUnit)

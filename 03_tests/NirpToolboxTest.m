@@ -2,7 +2,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
     % NirpToolboxTest verifies packaging and installed-example behaviour.
     % =========================================================================
     % Javier Berenguer Sabater
-    % Created: October 2, 2026. Last update: December 19, 2026
+    % Created: October 2, 2026. Last update: December 20, 2026
     % =========================================================================
 
     properties
@@ -11,7 +11,7 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
         SimulinkFolder
         FileGenerationConfig
         RepositoryRoot
-        ApplicationPaths
+        OriginalPath
     end
 
     methods (TestMethodSetup)
@@ -23,10 +23,11 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
             testCase.RepositoryRoot = root ;
             testCase.ScriptsFolder = fullfile(root,'scripts') ;
             testCase.SimulinkFolder = fullfile(root,'02_modules','simulink') ;
-            testCase.ApplicationPaths = {root,fullfile(root,'01_core'), ...
+            testCase.OriginalPath = path ;
+            applicationPaths = {root,fullfile(root,'01_core'), ...
                 fullfile(root,'02_modules'),fullfile(root,'02_modules','assets'), ...
                 testCase.SimulinkFolder,testCase.ScriptsFolder} ;
-            addpath(testCase.ApplicationPaths{:}) ;
+            addpath(applicationPaths{:}) ;
             testCase.FileGenerationConfig = Simulink.fileGenControl('getConfig') ;
             Simulink.fileGenControl('set','CacheFolder',fullfile(testCase.Folder,'cache'), ...
                 'CodeGenFolder',fullfile(testCase.Folder,'codegen'),'createDir',true) ;
@@ -183,13 +184,7 @@ function cleanup(testCase)
     Simulink.data.dictionary.closeAll('-discard') ;
     evalin('base','clear nirpResults') ;
     Simulink.fileGenControl('setConfig','config',testCase.FileGenerationConfig) ;
-    removePaths(testCase.ApplicationPaths) ;
-end
-
-function removePaths(folders)
-    for i = 1:numel(folders)
-        rmpathIfPresent(folders{i}) ;
-    end
+    path(testCase.OriginalPath) ; % later tests need the application folders
 end
 
 function rmpathIfPresent(folder)
