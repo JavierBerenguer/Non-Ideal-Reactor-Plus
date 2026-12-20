@@ -59,7 +59,7 @@ Use the project as a normal MATLAB folder:
 
 Do not use the toolbox and a manual copy at the same time: two copies of NIRP on the MATLAB path can cause MATLAB to run the wrong one.
 
-With a manual installation, open the main launcher once in every MATLAB session before anything else: it adds the application folders to the path. Saved flowsheets and the scripts in `03_tests/examples/` also need it. The toolbox does this by itself.
+With a manual installation, open the main launcher once in every MATLAB session before anything else: it adds the application folders to the path. To open a saved flowsheet in a new MATLAB session, open the launcher first. The scripts in `03_tests/examples/` also need it. The toolbox does this by itself.
 
 ### Launch through the main launcher
 

@@ -6643,7 +6643,16 @@ classdef NonIdealReactorApp < handle
                     bcType = app.Disp_BCDropdown.Value ;
 
                     % Compute Bo from sigma2_theta
-                    Bo_calc = app.compute_Bo_from_variance(sigma2_theta, bcType, app.rtd) ;
+                    try
+                        Bo_calc = app.compute_Bo_from_variance(sigma2_theta, bcType, app.rtd) ;
+                    catch ME
+                        if strcmp(bcType, 'closed-closed') && ...
+                                isfinite(sigma2_theta) && sigma2_theta >= 1
+                            Bo_calc = NaN ;
+                        else
+                            rethrow(ME)
+                        end
+                    end
                     if isnan(Bo_calc) || isinf(Bo_calc) || Bo_calc < 1e-6 || Bo_calc > 100
                         msg = sprintf(['Calculated Bo = %g is outside the valid range [1e-6, 100].\n\n' ...
                             'Possible causes:\n' ...
@@ -6652,7 +6661,10 @@ classdef NonIdealReactorApp < handle
                             '  - Very large dispersion: variance is too high, producing Bo > 100.\n\n' ...
                             'Current RTD values: sigma² = %.4g, tau = %.4g'], ...
                             Bo_calc, app.rtd.sigma2, app.rtd.tau) ;
-                        uialert(app.UIFigure, msg, 'Bo Out of Range', 'Icon', 'warning') ;
+                        app.updateStatus('Bo Out of Range') ;
+                        if strcmp(app.UIFigure.Visible, 'on')
+                            uialert(app.UIFigure, msg, 'Bo Out of Range', 'Icon', 'warning') ;
+                        end
                         return
                     end
                     app.Disp_BoField.Value = 1 / max(Bo_calc, 1e-12) ;

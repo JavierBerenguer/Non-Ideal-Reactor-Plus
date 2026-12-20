@@ -119,6 +119,35 @@ classdef NirpLauncherTest < matlab.uitest.TestCase
                 'Loading'))) ;
         end
 
+        function idealCstrDispersionSessionRoundTripsWhileHidden(testCase)
+            app = NonIdealReactorApp('ProgressFcn', @(~,~) [], ...
+                'Visible','off') ;
+            testCase.addTeardown(@() deleteIfValid(app)) ;
+            root = fileparts(fileparts(mfilename('fullpath'))) ;
+            loaded = load(fullfile(root, '02_modules', 'saves', 'SE51.mat'), ...
+                'sessionData') ;
+            loaded.sessionData.dispersion = struct( ...
+                'inputMethod', 'From Calculated Data', ...
+                'boundary', 'closed-closed') ;
+            sourceFile = [tempname '.mat'] ;
+            roundTripFile = [tempname '.mat'] ;
+            testCase.addTeardown(@() deleteIfPresent(sourceFile)) ;
+            testCase.addTeardown(@() deleteIfPresent(roundTripFile)) ;
+            sessionData = loaded.sessionData ; %#ok<NASGU>
+            save(sourceFile, 'sessionData', '-mat') ;
+
+            app.loadSessionFromFile(sourceFile) ;
+            figureHandle = findall(groot, 'Type', 'Figure', ...
+                'Name', 'RTD Analysis', 'Visible', 'off') ;
+            statusBar = findall(figureHandle, 'Type', 'uilabel', ...
+                'Text', '  Bo Out of Range') ;
+            app.saveSessionToFile(roundTripFile, 'ideal-cstr-dispersion') ;
+            app.loadSessionFromFile(roundTripFile) ;
+
+            testCase.verifyNumElements(statusBar, 1) ;
+            testCase.verifyTrue(isfile(roundTripFile)) ;
+        end
+
         function resizeEventsAreCoalescedAndApplyLastSize(testCase)
             app = NonIdealReactorApp('ProgressFcn', @(~,~) [], ...
                 'Visible','off') ;
@@ -269,6 +298,10 @@ end
 function failAction()
     error('NirpLauncherTest:SyntheticFailure', ...
         'Synthetic launcher failure.') ;
+end
+
+function deleteIfPresent(file)
+    if isfile(file), delete(file); end
 end
 
 function closeAllUi()

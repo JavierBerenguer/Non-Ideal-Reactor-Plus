@@ -11,8 +11,10 @@ function libraryFile = setup()
 
     repoRoot = fileparts(fileparts(mfilename('fullpath'))) ;
     warnAboutMultipleCopies(repoRoot) ;
+    coreFolder = fullfile(fileparts(repoRoot),'01_core') ;
     simulinkFolder = fullfile(repoRoot,'simulink') ;
     exampleFolder = fullfile(simulinkFolder,'examples') ;
+    addFolder(coreFolder) ;
     addFolder(simulinkFolder) ;
     if isfolder(exampleFolder), addFolder(exampleFolder) ; end
 

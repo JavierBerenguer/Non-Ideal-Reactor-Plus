@@ -127,6 +127,22 @@ classdef NirpToolboxTest < matlab.unittest.TestCase
                 "Non-Ideal Reactor Plus - Network RTD (tracer)"]) ;
         end
 
+        function setupAddsCoreAndSimulatesWithoutLauncher(testCase)
+            coreFolder = fullfile(testCase.RepositoryRoot,'01_core') ;
+            nirp.setup() ;   % missing libraries are built here, which also adds the core
+            rmpathIfPresent(coreFolder) ;
+            rmpathIfPresent(testCase.SimulinkFolder) ;
+            libraryFile = nirp.setup() ;
+            testCase.verifyTrue(contains([path pathsep], ...
+                [coreFolder pathsep])) ;
+            destination = fullfile(testCase.Folder,'setup-example') ;
+            nirp.flowsheet.openExample('ex1_cstr_isothermal', ...
+                'Folder',destination,'NoWindow',true) ;
+            sim('ex1_cstr_isothermal') ;
+
+            testCase.verifyTrue(isfile(libraryFile)) ;
+        end
+
         function openExampleCopiesDictionaryAndSimulates(testCase)
             destination = fullfile(testCase.Folder,'writable-example') ;
             testCase.addTeardown(@() rmpathIfPresent(destination)) ;
