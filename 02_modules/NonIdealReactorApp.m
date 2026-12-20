@@ -1487,18 +1487,6 @@ classdef NonIdealReactorApp < handle
             value = InputLayerHelper.readFieldToSI(field) ;
         end
 
-        function value = readOptionalInputField(~, field)
-            value = [] ;
-            if isempty(field) || ~isvalid(field)
-                return
-            end
-            rawValue = strtrim(char(string(field.Value))) ;
-            if isempty(rawValue)
-                return
-            end
-            value = InputLayerHelper.readFieldToSI(field) ;
-        end
-
         function setInputFieldValue(~, field, siValue)
             InputLayerHelper.setFieldFromSI(field, siValue) ;
         end
@@ -1870,16 +1858,6 @@ classdef NonIdealReactorApp < handle
 
         end
 
-        function cat = getKCategory(~, dropdown)
-            % getKCategory  Return the correct unit converter category for k
-            %   based on the current kinetics selection in the given dropdown.
-            if contains(dropdown.Value, '2nd')
-                cat = 'k_2ndOrder' ;
-            else
-                cat = 'k_1stOrder' ;
-            end
-        end
-
         function dropdown = createDisplayUnitControl(~, parentGrid, row, col, ...
                 labelText, category, defaultUnit, callbackFcn, dropdownWidth)
             if nargin < 9 || isempty(dropdownWidth)
@@ -2002,11 +1980,6 @@ classdef NonIdealReactorApp < handle
                 return
             end
             label = sprintf('%s [%s]', baseText, dropdown.Value) ;
-        end
-
-        function label = htmlLabelWithUnit(app, baseHtml, dropdown)
-            unitText = app.unitToHtml(dropdown.Value) ;
-            label = sprintf('%s [%s]:', baseHtml, unitText) ;
         end
 
         function label = latexLabelWithUnit(~, baseLatex, unitText)
@@ -2347,13 +2320,6 @@ classdef NonIdealReactorApp < handle
                 'Orientation', 'horizontal', ...
                 'Location', 'southoutside') ;
             app.Pred_SharedLegend.Layout.Tile = 'south' ;
-        end
-
-        function values = computePredictionModelComparison(~, X_model, X_reference)
-            values = nan(size(X_model)) ;
-            validMask = abs(X_reference) > 1e-12 ;
-            values(validMask) = (X_model(validMask) - X_reference(validMask)) ./ ...
-                max(abs(X_reference(validMask)), eps) * 100 ;
         end
 
         function updatePredictionMixingEffectPanel(app, reactantInfo, selectedIdx, ...
@@ -2757,34 +2723,6 @@ classdef NonIdealReactorApp < handle
             app.Disp_C_exitTable.Data = summaryRows(rowOrder, :) ;
         end
 
-        function ensureComponentSelectorItems(app, dropdown, nComp)
-            if isempty(dropdown) || ~isvalid(dropdown)
-                return
-            end
-            items = [{'All'}, app.getComponentLabels(nComp)] ;
-            currentValue = dropdown.Value ;
-            dropdown.Items = items ;
-            if any(strcmp(items, currentValue))
-                dropdown.Value = currentValue ;
-            else
-                dropdown.Value = 'All' ;
-            end
-        end
-
-        function idx = getSelectedComponentIndices(app, dropdown, nComp)
-            if isempty(dropdown) || ~isvalid(dropdown) || strcmp(dropdown.Value, 'All')
-                idx = 1:nComp ;
-                return
-            end
-
-            labels = app.getComponentLabels(nComp) ;
-            idx = find(strcmp(labels, dropdown.Value), 1) ;
-            if isempty(idx)
-                idx = 1:nComp ;
-                return
-            end
-        end
-
         function unitName = concentrationUnitName(~, dropdown)
             if isempty(dropdown) || ~isvalid(dropdown)
                 unitName = 'mol/m^3' ;
@@ -2821,23 +2759,6 @@ classdef NonIdealReactorApp < handle
 
         function text = htmlStatusTauPe(~, prefixText, tauValue, peValue)
             text = sprintf('%s&tau;=%.2f, Pe=%.4g', prefixText, tauValue, peValue) ;
-        end
-
-        function text = buildFitSummaryText(~, result)
-            if isfield(result, 'mode') && strcmp(result.mode, 'search')
-                nOk = numel(result.searchResults) ;
-                nSkipped = sum(strcmp({result.searchEntries.status}, 'Skipped')) ;
-                text = sprintf([ ...
-                    'Search completed. Best family: %s. ' ...
-                    'Evaluated = %d. Omitted = %d. ' ...
-                    'Best RMSE = %.6g. Best score = %.6g'], ...
-                    result.searchBestFamily, nOk, nSkipped, result.rmse, result.score) ;
-                return
-            end
-            text = sprintf([ ...
-                '%s fitted. RMSE = %.6g. ' ...
-                'Score = %.6g'], ...
-                result.family, result.rmse, result.score) ;
         end
 
         function text = buildFitSummaryTextWithUnits(app, result, timeDropdown)
@@ -3094,15 +3015,6 @@ classdef NonIdealReactorApp < handle
                 entries(i).fieldName = fieldName ;
                 entries(i).label = labelText ;
                 entries(i).value = valueText ;
-            end
-        end
-
-        function tableData = DW_buildFitParameterTableData(app, result, timeDropdown, volumeDropdown)
-            entries = app.DW_collectFitParameterEntries(result, timeDropdown, volumeDropdown) ;
-            tableData = cell(numel(entries), 2) ;
-            for i = 1:numel(entries)
-                tableData{i, 1} = entries(i).label ;
-                tableData{i, 2} = entries(i).value ;
             end
         end
 
@@ -3502,33 +3414,6 @@ classdef NonIdealReactorApp < handle
             end
             labelHandle.Text = sprintf('Outlet Conc. at Exit [%s]:', ...
                 app.concentrationUnitName(concDropdown)) ;
-        end
-
-        function updateConcentrationTable(app, tableHandle, seriesData, seriesNames, concDropdown)
-            nComp = size(seriesData, 1) ;
-            compLabels = app.getComponentLabels(nComp) ;
-            app.updateNamedConcentrationTable(tableHandle, compLabels, seriesData, ...
-                seriesNames, concDropdown) ;
-        end
-
-        function updateNamedConcentrationTable(app, tableHandle, rowLabels, seriesData, seriesNames, concDropdown)
-            concDisplay = reshape(app.convertOutputConcentration(seriesData(:)', concDropdown), size(seriesData)) ;
-
-            tableData = cell(numel(rowLabels), 1 + size(concDisplay, 2)) ;
-            for i = 1:numel(rowLabels)
-                tableData{i, 1} = rowLabels{i} ;
-                for j = 1:size(concDisplay, 2)
-                    tableData{i, j + 1} = sprintf('%.4g', concDisplay(i, j)) ;
-                end
-            end
-
-            tableHandle.ColumnName = [{'Comp.'}, seriesNames] ;
-            tableHandle.Data = tableData ;
-        end
-
-        function htmlText = unitToHtml(~, unitText)
-            htmlText = strrep(unitText, '^2', '<sup>2</sup>') ;
-            htmlText = strrep(htmlText, '^3', '<sup>3</sup>') ;
         end
 
         %% ============== ABOUT DIALOG (T7) ==============
@@ -8104,17 +7989,6 @@ classdef NonIdealReactorApp < handle
             tf = strcmp(char(string(family)), 'Axial Dispersion') ;
         end
 
-        function tf = DW_familySupportsDeadVolume(~, family)
-            family = char(string(family)) ;
-            tf = any(strcmp(family, {'CSTR (dead volume)', 'PFR (dead volume)', ...
-                'PFR + CSTR (series, dead volume)', 'PFR + CSTR (parallel, dead volume)', ...
-                'CSTR + Bypass (dead volume)'})) ;
-        end
-
-        function tf = DW_familyNeedsReferenceTau(app, family)
-            tf = app.DW_familySupportsDeadVolume(family) ;
-        end
-
         function family = DW_mapLegacyFitFamily(~, family)
             family = char(string(family)) ;
             switch family
@@ -8668,43 +8542,6 @@ classdef NonIdealReactorApp < handle
             state = app.DW_getFitConstraintState() ;
             idx = app.DW_findFitConstraintRow('referenceTau') ;
             state(idx).manual = true ;
-            state(idx).defaultInitialized = true ;
-            app.DW_setFitConstraintState(state) ;
-        end
-
-        function DW_beginReferenceTauProgrammaticUpdate(app)
-            tables = app.DW_getFitConstraintTableHandles() ;
-            if isempty(tables)
-                return
-            end
-            for i = 1:numel(tables)
-                table = tables{i} ;
-                userData = table.UserData ;
-                if ~isstruct(userData)
-                    userData = struct() ;
-                end
-                userData.suspendReferenceTauTracking = true ;
-                table.UserData = userData ;
-            end
-        end
-
-        function DW_endReferenceTauProgrammaticUpdate(app, manualOverride)
-            tables = app.DW_getFitConstraintTableHandles() ;
-            if isempty(tables)
-                return
-            end
-            for i = 1:numel(tables)
-                table = tables{i} ;
-                userData = table.UserData ;
-                if ~isstruct(userData)
-                    userData = struct() ;
-                end
-                userData.suspendReferenceTauTracking = false ;
-                table.UserData = userData ;
-            end
-            state = app.DW_getFitConstraintState() ;
-            idx = app.DW_findFitConstraintRow('referenceTau') ;
-            state(idx).manual = logical(manualOverride) ;
             state(idx).defaultInitialized = true ;
             app.DW_setFitConstraintState(state) ;
         end

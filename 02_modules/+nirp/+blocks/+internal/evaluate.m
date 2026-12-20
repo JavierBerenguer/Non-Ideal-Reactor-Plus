@@ -486,12 +486,6 @@ function index=flowsheetKeyIndex(block,pkg)
     end
 end
 
-function value=rmfieldIfPresent(value,names)
-    for i=1:numel(names)
-        if isfield(value,names{i}),value=rmfield(value,names{i});end
-    end
-end
-
 function params=thermal(block)
     catalystDensity=str2double(get_param(block,'CatalystDensity'));if ~isfinite(catalystDensity),catalystDensity=1;end
     catalystPorosity=str2double(get_param(block,'CatalystPorosity'));if ~isfinite(catalystPorosity),catalystPorosity=0;end

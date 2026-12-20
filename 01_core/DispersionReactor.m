@@ -11,7 +11,6 @@ classdef DispersionReactor < Reactor
 %   - generate_RTD()
 %   - compute_conversion_general()
 %   - sweep_Pe_general()
-%   - sweep_Bo_general() as a compatibility wrapper
 % =========================================================================
 % Javier Berenguer Sabater
 % Created: March 25, 2026. Last update: July 10, 2026
@@ -151,23 +150,6 @@ classdef DispersionReactor < Reactor
             end
 
             obj.Bo = saved_Bo ;
-        end
-
-        function [Bo_vec, X_vec, C_out_mat] = sweep_Bo_general(obj, RS, C0, tau, n_points)
-            % Compatibility wrapper that preserves the historical Bo sweep API.
-
-            if nargout >= 3
-                [Pe_vec, X_vec, C_out_mat] = obj.sweep_Pe_general(RS, C0, tau, n_points) ;
-            else
-                [Pe_vec, X_vec] = obj.sweep_Pe_general(RS, C0, tau, n_points) ;
-            end
-
-            Bo_vec = 1 ./ Pe_vec ;
-            [Bo_vec, order] = sort(Bo_vec) ;
-            X_vec = X_vec(order) ;
-            if nargout >= 3
-                C_out_mat = C_out_mat(order, :) ;
-            end
         end
 
     end

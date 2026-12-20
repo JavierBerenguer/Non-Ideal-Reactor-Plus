@@ -25,71 +25,6 @@ classdef DesignWorkspaceHelper
                 'lastSolutions', struct()) ;
         end
 
-        function hydroResult = solveHydrodynamics(hydroSpec)
-            sourceType = char(string(DesignWorkspaceHelper.getStructField( ...
-                hydroSpec, 'sourceType', 'Pulse workspace'))) ;
-
-            switch sourceType
-                case 'Pulse workspace'
-                    t = DesignWorkspaceHelper.ensureRowVector( ...
-                        DesignWorkspaceHelper.getStructField(hydroSpec, 'tData', [])) ;
-                    signal = DesignWorkspaceHelper.ensureRowVector( ...
-                        DesignWorkspaceHelper.getStructField(hydroSpec, 'signalData', [])) ;
-                    tScale = DesignWorkspaceHelper.timeScaleFromUnit( ...
-                        DesignWorkspaceHelper.getStructField(hydroSpec, 'timeUnit', 's')) ;
-                    rtdObj = RTD.from_pulse(tScale * t, signal) ;
-
-                case 'Step workspace'
-                    t = DesignWorkspaceHelper.ensureRowVector( ...
-                        DesignWorkspaceHelper.getStructField(hydroSpec, 'tData', [])) ;
-                    signal = DesignWorkspaceHelper.ensureRowVector( ...
-                        DesignWorkspaceHelper.getStructField(hydroSpec, 'signalData', [])) ;
-                    c0 = DesignWorkspaceHelper.getStructField(hydroSpec, 'stepC0', []) ;
-                    tScale = DesignWorkspaceHelper.timeScaleFromUnit( ...
-                        DesignWorkspaceHelper.getStructField(hydroSpec, 'timeUnit', 's')) ;
-                    if isempty(c0)
-                        rtdObj = RTD.from_step(tScale * t, signal) ;
-                    else
-                        rtdObj = RTD.from_step(tScale * t, signal, c0) ;
-                    end
-
-                case 'RTD object'
-                    rtdObj = DesignWorkspaceHelper.getStructField(hydroSpec, 'rtdObject', []) ;
-                    if isempty(rtdObj) || ~isa(rtdObj, 'RTD')
-                        error('A valid RTD object is required.') ;
-                    end
-
-                case 'From RTD Analysis'
-                    rtdObj = DesignWorkspaceHelper.getStructField(hydroSpec, 'rtdObject', []) ;
-                    if isempty(rtdObj) || ~isa(rtdObj, 'RTD')
-                        error('Tab 1 does not currently hold a valid RTD object.') ;
-                    end
-
-                otherwise
-                    error('Unknown hydrodynamic source: %s', sourceType) ;
-            end
-
-            hydroResult = struct() ;
-            hydroResult.sourceType = sourceType ;
-            hydroResult.rtd = rtdObj ;
-            hydroResult.t = rtdObj.t ;
-            hydroResult.Et = rtdObj.Et ;
-            hydroResult.Ft = rtdObj.Ft ;
-            hydroResult.It = 1 - rtdObj.Ft ;
-            hydroResult.theta = rtdObj.theta ;
-            hydroResult.Etheta = rtdObj.Etheta ;
-            hydroResult.tau = rtdObj.tau ;
-            hydroResult.sigma2 = rtdObj.sigma2 ;
-            hydroResult.sigma2_theta = rtdObj.sigma2_theta ;
-            hydroResult.s3 = rtdObj.s3 ;
-            hydroResult.momentsTable = { ...
-                't_m', DesignWorkspaceHelper.formatNumber(rtdObj.tau), 's' ; ...
-                'sigma^2', DesignWorkspaceHelper.formatNumber(rtdObj.sigma2), 's^2' ; ...
-                'sigma_theta^2', DesignWorkspaceHelper.formatNumber(rtdObj.sigma2_theta), '-' ; ...
-                's^3', DesignWorkspaceHelper.formatNumber(rtdObj.s3), '-' ; ...
-                'Area(E)', DesignWorkspaceHelper.formatNumber(trapz(rtdObj.t, rtdObj.Et)), '-'} ;
-        end
-
         function fitResult = solveHydroFit(fitSpec)
             family = char(string(DesignWorkspaceHelper.getStructField( ...
                 fitSpec, 'family', 'Tanks-in-Series'))) ;
@@ -510,32 +445,6 @@ classdef DesignWorkspaceHelper
                 optimizationResult.rtdSource, reactionMode, objective, baseline, optimum, optimizationResult.constraintStatus) ;
         end
 
-        function scaleUpResult = compareScaleUp(scaleSpec)
-            pilotSpec = scaleSpec ;
-            pilotSpec.params = DesignWorkspaceHelper.getRequiredField(scaleSpec, 'pilotParams') ;
-            industrialSpec = scaleSpec ;
-            industrialSpec.params = DesignWorkspaceHelper.getRequiredField(scaleSpec, 'industrialParams') ;
-
-            pilot = DesignWorkspaceHelper.evaluateHydroScenario(pilotSpec) ;
-            industrial = DesignWorkspaceHelper.evaluateHydroScenario(industrialSpec) ;
-
-            scaleUpResult = struct() ;
-            scaleUpResult.pilot = pilot ;
-            scaleUpResult.industrial = industrial ;
-            scaleUpResult.comparisonTable = { ...
-                'Conversion', DesignWorkspaceHelper.formatNumber(pilot.metrics.conversion), DesignWorkspaceHelper.formatNumber(industrial.metrics.conversion) ; ...
-                'Selectivity', DesignWorkspaceHelper.formatNumber(pilot.metrics.selectivity), DesignWorkspaceHelper.formatNumber(industrial.metrics.selectivity) ; ...
-                'Yield', DesignWorkspaceHelper.formatNumber(pilot.metrics.yield), DesignWorkspaceHelper.formatNumber(industrial.metrics.yield) ; ...
-                'tau', DesignWorkspaceHelper.formatNumber(DesignWorkspaceHelper.getStructField(pilot.params, 'tau', NaN)), DesignWorkspaceHelper.formatNumber(DesignWorkspaceHelper.getStructField(industrial.params, 'tau', NaN)) ; ...
-                'Recycle ratio', DesignWorkspaceHelper.formatNumber(DesignWorkspaceHelper.getStructField(pilot.params, 'recycleRatio', 0)), DesignWorkspaceHelper.formatNumber(DesignWorkspaceHelper.getStructField(industrial.params, 'recycleRatio', 0))} ;
-            scaleUpResult.summaryText = sprintf([ ...
-                'Pilot conversion = %.6g and industrial conversion = %.6g. ' ...
-                'Pilot selectivity = %.6g and industrial selectivity = %.6g.'], ...
-                pilot.metrics.conversion, industrial.metrics.conversion, ...
-                pilot.metrics.selectivity, industrial.metrics.selectivity) ;
-            %#ok<NASGU>
-        end
-
         function scenario = evaluateProcessScenario(spec)
             rtdObj = DesignWorkspaceHelper.getRequiredRTD(spec) ;
             reactionMode = char(string(DesignWorkspaceHelper.getStructField(spec, 'reactionMode', 'Segregation'))) ;
@@ -598,114 +507,10 @@ classdef DesignWorkspaceHelper
                 DesignWorkspaceHelper.getStructField(spec, 'objective', 'Max conversion'), scenario) ;
         end
 
-        function scenario = evaluateHydroScenario(spec)
-            family = char(string(DesignWorkspaceHelper.getStructField(spec, 'family', 'Tanks-in-Series'))) ;
-            boundary = char(string(DesignWorkspaceHelper.getStructField(spec, 'boundaryType', 'closed-closed'))) ;
-            reactionMode = char(string(DesignWorkspaceHelper.getStructField(spec, 'reactionMode', 'Segregation'))) ;
-            RS = DesignWorkspaceHelper.getRequiredField(spec, 'RS') ;
-            C0Fresh = DesignWorkspaceHelper.ensureRowVector( ...
-                DesignWorkspaceHelper.getRequiredField(spec, 'C0')) ;
-            params = DesignWorkspaceHelper.getRequiredField(spec, 'params') ;
-            keyIdx = DesignWorkspaceHelper.getStructField(spec, 'keyComponentIndex', 1) ;
-            desiredIdx = DesignWorkspaceHelper.getStructField(spec, 'desiredProductIndex', []) ;
-            byproductIdx = DesignWorkspaceHelper.getStructField(spec, 'byproductIndex', []) ;
-
-            recycleRatio = DesignWorkspaceHelper.getStructField(params, 'recycleRatio', 0) ;
-            recycleRatio = max(recycleRatio, 0) ;
-
-            C_in = C0Fresh ;
-            tauNominal = DesignWorkspaceHelper.getStructField(params, 'tau', 1) ;
-            tauInternal = tauNominal / (1 + recycleRatio) ;
-
-            if recycleRatio > 0
-                for k = 1:60
-                    [C_out_trial, rtdObj] = DesignWorkspaceHelper.solveSinglePass( ...
-                        family, boundary, reactionMode, RS, C_in, tauInternal, params, keyIdx) ;
-                    C_new = (C0Fresh + recycleRatio * C_out_trial) / (1 + recycleRatio) ;
-                    if norm(C_new - C_in, Inf) < 1e-8
-                        C_in = C_new ;
-                        break
-                    end
-                    C_in = 0.7 * C_in + 0.3 * C_new ;
-                end
-            end
-
-            [C_out, rtdObj, modeInfo] = DesignWorkspaceHelper.solveSinglePass( ...
-                family, boundary, reactionMode, RS, C_in, tauInternal, params, keyIdx) ;
-            metrics = DesignWorkspaceHelper.computeScenarioMetrics(C_in, C_out, keyIdx, desiredIdx, byproductIdx) ;
-
-            scenario = struct() ;
-            scenario.family = family ;
-            scenario.boundaryType = boundary ;
-            scenario.reactionMode = reactionMode ;
-            scenario.params = params ;
-            scenario.C_in = C_in ;
-            scenario.C_out = C_out ;
-            scenario.rtd = rtdObj ;
-            scenario.modeInfo = modeInfo ;
-            scenario.metrics = metrics ;
-        end
 
     end
 
     methods (Static, Access = private)
-
-        function [C_out, rtdObj, modeInfo] = solveSinglePass(family, boundary, reactionMode, RS, C0, tau, params, keyIdx)
-            rtdObj = DesignWorkspaceHelper.buildEquivalentRTD(family, boundary, tau, params) ;
-            modeInfo = struct('directFirstOrder', false, 'kFirstOrder', NaN) ;
-
-            switch char(string(reactionMode))
-                case 'Segregation'
-                    seg = SegregationModel(rtdObj) ;
-                    seg.keyComponentIndex = keyIdx ;
-                    seg = seg.compute_isothermal(RS, C0) ;
-                    C_out = seg.C_exit ;
-
-                case 'Max Mixedness'
-                    mm = MaxMixednessModel(rtdObj) ;
-                    mm.keyComponentIndex = keyIdx ;
-                    mm = mm.compute_isothermal(RS, C0) ;
-                    C_out = mm.C_exit ;
-
-                otherwise
-                    seg = SegregationModel(rtdObj) ;
-                    seg.keyComponentIndex = keyIdx ;
-                    seg = seg.compute_isothermal(RS, C0) ;
-                    C_out = seg.C_exit ;
-            end
-        end
-
-        function rtdObj = buildEquivalentRTD(family, boundary, tau, params)
-            switch char(string(family))
-                case 'Tanks-in-Series'
-                    N = max(DesignWorkspaceHelper.getStructField(params, 'N', 1), 1e-3) ;
-                    rtdObj = RTD.tanks_in_series(N, tau) ;
-
-                case 'Axial Dispersion'
-                    Bo = max(DesignWorkspaceHelper.getStructField(params, 'Bo', 0.05), 1e-5) ;
-                    rtdObj = DesignWorkspaceHelper.buildDispersionRTD(Bo, tau, boundary) ;
-
-                case 'CSTR + Dead Volume'
-                    alpha = min(max(DesignWorkspaceHelper.getStructField(params, 'activeFraction', 1), 1e-6), 1) ;
-                    tauNominal = tau / alpha ;
-                    rtdObj = RTD.cstr_with_dead_volume(tauNominal, alpha) ;
-
-                case 'CSTR + Bypass'
-                    beta = min(max(DesignWorkspaceHelper.getStructField(params, 'bypass', ...
-                        DesignWorkspaceHelper.getStructField(params, 'bypassFraction', 0)), 0), 0.95) ;
-                    rtdObj = RTD.cstr_with_bypass(tau, beta) ;
-
-                case 'CSTR + Dead Volume + Bypass'
-                    alpha = min(max(DesignWorkspaceHelper.getStructField(params, 'activeFraction', 1), 1e-6), 1) ;
-                    beta = min(max(DesignWorkspaceHelper.getStructField(params, 'bypass', ...
-                        DesignWorkspaceHelper.getStructField(params, 'bypassFraction', 0)), 0), 0.95) ;
-                    tauNominal = tau / alpha ;
-                    rtdObj = RTD.cstr_with_bypass_and_dead(tauNominal, alpha, beta) ;
-
-                otherwise
-                    error('Unknown hydrodynamic family: %s', family) ;
-            end
-        end
 
         function rtdObj = buildDispersionRTD(Bo, tau, boundary, tspan)
             if nargin < 4
@@ -1184,17 +989,6 @@ classdef DesignWorkspaceHelper
             end
         end
 
-        function scale = timeScaleFromUnit(unitLabel)
-            switch char(string(unitLabel))
-                case 'h'
-                    scale = 3600 ;
-                case 'min'
-                    scale = 60 ;
-                otherwise
-                    scale = 1 ;
-            end
-        end
-
         function [x0, lb, ub, names, fixedParams, definitions] = unpackDecisionVariables(decisionVariables, baseFeed)
             x0 = [] ; lb = [] ; ub = [] ; names = {} ; fixedParams = struct() ;
             definitions = decisionVariables ;
@@ -1311,24 +1105,6 @@ classdef DesignWorkspaceHelper
             end
         end
 
-        function tableData = evaluateConstraints(constraints, scenario)
-            rows = {} ;
-            for i = 1:numel(constraints)
-                row = constraints(i) ;
-                if ~isfield(row, 'use') || ~row.use
-                    continue
-                end
-                value = DesignWorkspaceHelper.constraintMetricValue(row.metric, row.speciesIndex, scenario) ;
-                satisfied = DesignWorkspaceHelper.constraintSatisfied(row.type, value, row.value) ;
-                rows(end+1, :) = {char(string(row.metric)), DesignWorkspaceHelper.formatNumber(value), ... %#ok<AGROW>
-                    DesignWorkspaceHelper.formatNumber(row.value), DesignWorkspaceHelper.flagText(satisfied)} ;
-            end
-            if isempty(rows)
-                rows = cell(0, 4) ;
-            end
-            tableData = rows ;
-        end
-
         function tf = constraintSatisfied(type, value, target)
             switch char(string(type))
                 case 'Lower bound'
@@ -1356,47 +1132,6 @@ classdef DesignWorkspaceHelper
                         scenario.C_out, speciesIndex) ;
                 otherwise
                     value = NaN ;
-            end
-        end
-
-        function tableData = computeSensitivity(names, optimumParams, optSpec, RS, rtdObj, baseFeed, objective, definitions, basisMode)
-            tableData = cell(numel(names), 3) ;
-            for i = 1:numel(names)
-                pMinus = optimumParams ;
-                pPlus = optimumParams ;
-                baseValue = max(abs(optimumParams.(names{i})), 1e-6) ;
-                pMinus.(names{i}) = max(1e-8, optimumParams.(names{i}) * 0.9) ;
-                pPlus.(names{i}) = optimumParams.(names{i}) * 1.1 ;
-
-                scMinus = DesignWorkspaceHelper.evaluateProcessScenario(struct( ...
-                    'rtd', rtdObj, ...
-                    'reactionMode', DesignWorkspaceHelper.getStructField(optSpec, 'reactionMode', 'Segregation'), ...
-                    'RS', RS, ...
-                    'baseFeed', baseFeed, ...
-                    'keyComponentIndex', DesignWorkspaceHelper.getStructField(optSpec, 'keyComponentIndex', 1), ...
-                    'desiredProductIndex', DesignWorkspaceHelper.getStructField(optSpec, 'desiredProductIndex', []), ...
-                    'byproductIndex', DesignWorkspaceHelper.getStructField(optSpec, 'byproductIndex', []), ...
-                    'params', pMinus, ...
-                    'decisionDefinitions', definitions, ...
-                    'basisMode', basisMode)) ;
-                scPlus = DesignWorkspaceHelper.evaluateProcessScenario(struct( ...
-                    'rtd', rtdObj, ...
-                    'reactionMode', DesignWorkspaceHelper.getStructField(optSpec, 'reactionMode', 'Segregation'), ...
-                    'RS', RS, ...
-                    'baseFeed', baseFeed, ...
-                    'keyComponentIndex', DesignWorkspaceHelper.getStructField(optSpec, 'keyComponentIndex', 1), ...
-                    'desiredProductIndex', DesignWorkspaceHelper.getStructField(optSpec, 'desiredProductIndex', []), ...
-                    'byproductIndex', DesignWorkspaceHelper.getStructField(optSpec, 'byproductIndex', []), ...
-                    'params', pPlus, ...
-                    'decisionDefinitions', definitions, ...
-                    'basisMode', basisMode)) ;
-
-                objMinus = DesignWorkspaceHelper.objectiveMetricValue(objective, scMinus) ;
-                objPlus = DesignWorkspaceHelper.objectiveMetricValue(objective, scPlus) ;
-                slope = (objPlus - objMinus) / (0.2 * baseValue) ;
-                tableData{i, 1} = names{i} ;
-                tableData{i, 2} = DesignWorkspaceHelper.formatNumber(baseValue) ;
-                tableData{i, 3} = DesignWorkspaceHelper.formatNumber(slope) ;
             end
         end
 
@@ -1647,11 +1382,6 @@ classdef DesignWorkspaceHelper
             Et = splitToPfr * pfrObj.Et + (1 - splitToPfr) * cstrObj.Et ;
             rtdObj = RTD(tspan, Et) ;
             rtdObj.source = 'custom' ;
-        end
-
-        function tf = familyNeedsReferenceTau(family)
-            family = char(string(family)) ;
-            tf = false ;
         end
 
         function [sortedResults, sortedEntries, bestIdx] = rankFitSearchEntries(validResults, entries)
