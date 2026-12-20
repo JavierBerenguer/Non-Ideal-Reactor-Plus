@@ -377,7 +377,18 @@ classdef UnitConverterHelper < handle
         end
 
         function cats = buildCatalog()
-            % buildCatalog  Return struct with every category.
+            % buildCatalog  Return the catalog, built once per MATLAB session.
+            %   Its containers.Map objects are shared handles: read only.
+            persistent cachedCatalog
+
+            if isempty(cachedCatalog)
+                cachedCatalog = UnitConverterHelper.createCatalog() ;
+            end
+            cats = cachedCatalog ;
+        end
+
+        function cats = createCatalog()
+            % createCatalog  Construct every unit category.
             %   Each field is a struct with a containers.Map 'factors'
             %   mapping unit-name -> multiplicative factor to SI base.
 
