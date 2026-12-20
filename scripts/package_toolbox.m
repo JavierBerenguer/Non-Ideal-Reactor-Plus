@@ -5,14 +5,14 @@ function toolboxFile = package_toolbox(outputFolder)
 %   libraries, and packages the application as NonIdealReactorPlus.mltbx.
 % =========================================================================
 % Javier Berenguer Sabater
-% Created: October 2, 2026. Last update: December 5, 2026
+% Created: October 2, 2026. Last update: December 19, 2026
 % =========================================================================
 
     arguments
         outputFolder (1,:) char = fileparts(fileparts( ...
             mfilename('fullpath')))
     end
-    version = '1.0.0' ;
+    version = '1.1.0' ;
     repoRoot = fileparts(fileparts(mfilename('fullpath'))) ;
     trackedFiles = gitTrackedApplicationFiles(repoRoot) ;
     if ~isfolder(outputFolder), mkdir(outputFolder) ; end
@@ -22,11 +22,16 @@ function toolboxFile = package_toolbox(outputFolder)
     cleanupStaging = onCleanup(@() removeStaging(stagingRoot)) ;
 
     copyApplication(repoRoot,stagingRoot,trackedFiles) ;
-    simulinkFolder = fullfile(stagingRoot,'simulink') ;
+    coreFolder = fullfile(stagingRoot,'01_core') ;
+    modulesFolder = fullfile(stagingRoot,'02_modules') ;
+    assetsFolder = fullfile(modulesFolder,'assets') ;
+    simulinkFolder = fullfile(modulesFolder,'simulink') ;
+    toolboxPaths = {stagingRoot,coreFolder,modulesFolder,assetsFolder, ...
+        simulinkFolder} ;
     oldPath = path ;
     cleanupPath = onCleanup(@() path(oldPath)) ;
-    addpath(stagingRoot,'-begin') ;
-    addpath(simulinkFolder,'-begin') ;
+    removeFolderTreeFromPath(repoRoot) ;
+    addpath(toolboxPaths{:},'-begin') ;
     clear build_library build_tracer_library
     build_library(simulinkFolder) ;
     build_tracer_library(simulinkFolder) ;
@@ -47,7 +52,7 @@ function toolboxFile = package_toolbox(outputFolder)
         'tab. Both libraries are available in the Simulink Library Browser.'] ;
     options.MinimumMatlabRelease = 'R2025b' ;
     options.ToolboxFiles = packageFiles(stagingRoot) ;
-    options.ToolboxMatlabPath = {stagingRoot,simulinkFolder} ;
+    options.ToolboxMatlabPath = toolboxPaths ;
     options.AppGalleryFiles = {fullfile(stagingRoot,'NonIdealReactorPlus.m')} ;
     options.OutputFile = toolboxFile ;
     matlab.addons.toolbox.packageToolbox(options) ;
@@ -131,13 +136,22 @@ function files = packageFiles(root)
     files = cellstr(paths(~excluded)) ;
 end
 
+function removeFolderTreeFromPath(folder)
+    entries = split(string(path),pathsep) ;
+    inFolderTree = strcmpi(entries,folder) | startsWith(entries, ...
+        string(folder)+filesep,'IgnoreCase',true) ;
+    path(strjoin(entries(~inFolderTree),pathsep)) ;
+end
+
 function tf = isExcludedPath(relativePath)
     pathText = lower(replace(string(relativePath),'\','/')) ;
     parts = split(pathText,'/') ;
-    excludedFolders = ["tests","scripts","c__","release","slprj"] ;
+    excludedFolders = ["03_tests","scripts","c__","release","slprj", ...
+        "_privado","tareas"] ;
     tf = any(ismember(parts,excludedFolders)) || ...
         any(startsWith(parts,'.git')) || ...
-        startsWith(pathText,'simulink/examples/') || ...
+        any(parts == "context.md") || ...
+        startsWith(pathText,'02_modules/simulink/examples/') || ...
         endsWith(pathText,[".mltbx",".slxc",".asv"]) ;
 end
 

@@ -21,6 +21,16 @@ classdef NonIdealReactorPlus < handle
 
     methods
         function app = NonIdealReactorPlus(varargin)
+            repoRoot = fileparts(mfilename('fullpath')) ;
+            appFolders = {fullfile(repoRoot,'01_core'), ...
+                fullfile(repoRoot,'02_modules'), ...
+                fullfile(repoRoot,'02_modules','assets'),repoRoot} ;
+            for folderIndex = numel(appFolders):-1:1
+                folder = appFolders{folderIndex} ;
+                if ~any(strcmpi(strsplit(path,pathsep),folder))
+                    addpath(folder,'-begin') ;
+                end
+            end
             p=inputParser;addParameter(p,'Visible','on');parse(p,varargin{:});
             app.UIFigure = uifigure( ...
                 'Name', 'Non-Ideal Reactor Plus', ...
